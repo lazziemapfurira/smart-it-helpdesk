@@ -1,0 +1,22 @@
+# Secrets: real settings never go into Git, only the placeholder file does
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Logs written by the app and the overdue check
+logs/
+*.log
+
+# Editor and Windows files
+.vscode/
+Thumbs.db
+desktop.ini
+
+# Personal notes: stay on this computer only
+private/
