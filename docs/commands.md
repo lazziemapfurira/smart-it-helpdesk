@@ -1,0 +1,79 @@
+# Command guide
+
+Every command here is for PowerShell on Windows. In VS Code, open a terminal with **Terminal > New Terminal**.
+
+## Go to the project folder first
+
+The other commands only work from this folder. If you opened it in VS Code, the terminal normally starts here.
+
+```powershell
+cd C:\Users\<your-name>\Desktop\Projects\smart-it-helpdesk
+```
+
+## Open the app
+
+1. Run this:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+   ```
+
+2. Wait for `Application startup complete.`
+3. Open <http://127.0.0.1:8000> in a browser.
+
+The terminal stays busy while the app runs, and you cannot type a new command in it. That is normal. For other commands, open a second terminal.
+
+## Shut down the app
+
+1. Click inside the terminal where the app is running.
+2. Press **Ctrl+C**.
+3. The app has stopped when you can type commands again.
+
+Closing the browser tab does not stop the app. After it stops, a page that is already open stays on screen until you refresh it.
+
+## Run the tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+```
+
+The app does not need to be running, but PostgreSQL does. Look for `passed` on the last line.
+
+## Check PostgreSQL
+
+It starts with Windows, so you should not need to start it yourself.
+
+```powershell
+Get-Service *postgres*
+```
+
+You should see `Running`.
+
+## Open the development database
+
+This asks for the app password, which stays hidden as you type. Type `\q` to leave.
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U helpdesk_app -d helpdesk_dev
+```
+
+## See what changed in Git
+
+```powershell
+git status
+git log --oneline
+```
+
+If the log fills the screen, press **q** to leave it.
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| The browser cannot reach the page | The app is not running. Open it again. |
+| An error about the address or port 8000 already being used | The app is probably already running in another terminal. Use that one, or stop it with Ctrl+C. |
+| `python.exe` is not recognised | You are probably in the wrong folder. Go to the project folder first. |
+| The page says "Database not connected" | Check that PostgreSQL is running. |
+| `... is missing. Add it to .env` | Open `.env` and fill in the setting it names. |
+
+First-time setup is in the [README](../README.md).

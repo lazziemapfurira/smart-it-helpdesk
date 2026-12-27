@@ -33,3 +33,13 @@ Then open `.env` and put the app password on the `DB_PASSWORD` line. Never commi
 ```
 
 Open <http://127.0.0.1:8000>. The page says whether the database is connected. Press Ctrl+C in the terminal to stop the app.
+
+## Run the tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+```
+
+The tests use `helpdesk_test` only, and refuse to run against any database whose name does not end in `_test`.
+
+New to the terminal? [docs/commands.md](docs/commands.md) explains every everyday command, including how to stop the app.
