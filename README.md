@@ -25,3 +25,11 @@ Create the app's database account and its two databases. This asks for your `pos
 ```
 
 Then open `.env` and put the app password on the `DB_PASSWORD` line. Never commit that file.
+
+## Run the app
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+Open <http://127.0.0.1:8000>. The page says whether the database is connected. Press Ctrl+C in the terminal to stop the app.

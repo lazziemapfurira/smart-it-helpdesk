@@ -1,0 +1,47 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f5f7f9;
+  color: #1c2530;
+  font: 1rem/1.5 "Segoe UI", Arial, sans-serif;
+}
+
+header {
+  background: #12395b;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+header p,
+main,
+footer {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1 {
+  margin: 1rem 0;
+}
+
+.status {
+  padding: 1rem;
+  border-left: 0.3rem solid;
+  background: #ffffff;
+}
+
+.status-ok {
+  border-color: #1b7a43;
+}
+
+.status-error {
+  border-color: #b3261e;
+}
+
+footer {
+  color: #52606d;
+  font-size: 0.9rem;
+}
