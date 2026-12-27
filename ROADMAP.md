@@ -65,9 +65,9 @@ A web helpdesk for a **fictional** Harare company, Musasa Ridge Distributors. St
 
 ## Phase 0: Setup
 
-- [ ] Install Python, PostgreSQL, Git and VS Code
-- [ ] Create the virtual environment, folder structure, `.gitignore`, `.env.example` and README stub
-- [ ] Create separate development and test databases
+- [x] Install Python, PostgreSQL, Git and VS Code
+- [x] Create the virtual environment, folder structure, `.gitignore`, `.env.example` and README stub
+- [x] Create separate development and test databases
 - [ ] Add a home page that confirms the database connection
 
 **Done when:** one command starts the app, `pytest` passes, and `.env` is ignored by Git.

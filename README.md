@@ -18,4 +18,10 @@ python -m venv .venv
 Copy-Item .env.example .env
 ```
 
-Then open `.env` and replace the placeholders. Never commit that file.
+Create the app's database account and its two databases. This asks for your `postgres` password, then for a new app password:
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U postgres -d postgres -f scripts\create_databases.sql
+```
+
+Then open `.env` and put the app password on the `DB_PASSWORD` line. Never commit that file.
