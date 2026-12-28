@@ -39,3 +39,11 @@ def load_database_settings() -> DatabaseSettings:
         user=read_setting("DB_USER"),
         password=read_setting("DB_PASSWORD"),
     )
+
+
+def load_session_secret() -> str:
+    """Return the key that signs login cookies. A guessable key would be unsafe."""
+    secret = read_setting("SESSION_SECRET")
+    if len(secret) < 40 or secret.startswith("replace-with"):
+        raise RuntimeError("SESSION_SECRET must be a long random value (see .env.example).")
+    return secret

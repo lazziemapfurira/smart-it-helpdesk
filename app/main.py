@@ -1,42 +1,54 @@
-"""The web app: creates it and defines its pages."""
+"""The web app: creates it, protects its cookies and defines the home page."""
 
+import logging
 from pathlib import Path
-from typing import Annotated
 
-from fastapi import Depends, FastAPI, Request
-from fastapi.responses import HTMLResponse
+import psycopg
+from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
 
-from app.config import DatabaseSettings, load_database_settings
-from app.database import is_database_available
+from app.config import load_session_secret
+from app.dependencies import Connection, CurrentStaff, FormRefused
+from app.routes import accounts
+from app.templating import render
 
-APP_FOLDER = Path(__file__).resolve().parent
+logger = logging.getLogger("uvicorn.error")
 
-# Read once at startup, so a missing setting stops the app with a clear message.
-database_settings = load_database_settings()
+EIGHT_HOURS = 8 * 60 * 60  # in seconds
 
 # FastAPI's automatic API pages are switched off: this app serves web pages.
 app = FastAPI(title="Smart IT Helpdesk", docs_url=None, redoc_url=None, openapi_url=None)
-app.mount("/static", StaticFiles(directory=APP_FOLDER / "static"), name="static")
-templates = Jinja2Templates(directory=APP_FOLDER / "templates")
+
+# Keeps who is logged in inside a signed cookie. Browsers send it only over
+# HTTPS or to this computer (https_only), hide it from JavaScript, and do not
+# attach it to forms sent from other websites (same_site).
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=load_session_secret(),
+    session_cookie="helpdesk_session",
+    max_age=EIGHT_HOURS,
+    same_site="lax",
+    https_only=True,
+)
+
+app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent / "static"), name="static")
+app.include_router(accounts.router)
 
 
-def get_database_settings() -> DatabaseSettings:
-    """Pages ask for their settings here, so tests can swap in the test database."""
-    return database_settings
+@app.get("/")
+def home(request: Request, connection: Connection, staff: CurrentStaff):
+    connection.execute("SELECT 1")  # the smallest query that proves the database answers
+    return render(request, "home.html", staff, database_ok=True)
 
 
-@app.get("/", response_class=HTMLResponse)
-def home(
-    request: Request,
-    settings: Annotated[DatabaseSettings, Depends(get_database_settings)],
-):
-    database_ok = is_database_available(settings)
-    return templates.TemplateResponse(
-        request,
-        "home.html",
-        {"database_ok": database_ok},
-        # 200 means OK. 503 means "service unavailable".
-        status_code=200 if database_ok else 503,
-    )
+@app.exception_handler(psycopg.OperationalError)
+def show_database_down(request: Request, error: psycopg.OperationalError):
+    # The technical reason goes to the terminal, not to the web page.
+    logger.error("Database problem: %s", error)
+    return render(request, "home.html", status_code=503, database_ok=False)
+
+
+@app.exception_handler(FormRefused)
+def show_form_refused(request: Request, error: FormRefused):
+    return render(request, "form_refused.html", status_code=403)

@@ -1,25 +1,14 @@
-<!DOCTYPE html>
-<html lang="en-GB">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Smart IT Helpdesk</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
-</head>
-<body>
-  <header>
-    <p>Musasa Ridge Distributors</p>
-  </header>
-  <main>
-    <h1>Smart IT Helpdesk</h1>
-    {% if database_ok %}
-    <p class="status status-ok"><strong>Database connected.</strong> The helpdesk is ready.</p>
-    {% else %}
-    <p class="status status-error"><strong>Database not connected.</strong> Check that PostgreSQL is running, then refresh this page.</p>
-    {% endif %}
-  </main>
-  <footer>
-    <p>This is a portfolio project. The company is fictional.</p>
-  </footer>
-</body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<h1>Smart IT Helpdesk</h1>
+{% if not database_ok %}
+<p class="status status-error"><strong>Database not connected.</strong> Check that PostgreSQL is running, then refresh this page.</p>
+{% else %}
+<p class="status status-ok"><strong>Database connected.</strong> The helpdesk is ready.</p>
+{% if staff %}
+<p>You are logged in as {{ staff.full_name }} ({{ staff.role }}).</p>
+{% else %}
+<p><a class="button" href="/login">Log in</a></p>
+{% endif %}
+{% endif %}
+{% endblock %}

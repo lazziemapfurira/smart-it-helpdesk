@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in - Smart IT Helpdesk{% endblock %}
+{% block content %}
+<h1>Log in</h1>
+{% if failed %}
+<p class="status status-error" role="alert"><strong>Login failed.</strong> Check your email and password, then try again.</p>
+{% endif %}
+<form class="stacked" method="post" action="/login">
+  <input type="hidden" name="form_token" value="{{ form_token() }}">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" value="{{ email or '' }}" autocomplete="username" required>
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button type="submit">Log in</button>
+</form>
+{% endblock %}

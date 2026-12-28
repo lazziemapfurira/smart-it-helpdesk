@@ -2,9 +2,9 @@
 
 import pytest
 
-from app.config import DatabaseSettings, load_database_settings
+from app.config import DatabaseSettings, load_database_settings, load_session_secret
 from app.database import connect
-from app.main import database_settings
+from app.dependencies import database_settings
 from tests.safety import check_test_database
 
 
@@ -41,3 +41,11 @@ def test_app_really_uses_the_test_database():
 def test_unsafe_database_names_are_refused(test_name, app_name):
     with pytest.raises(RuntimeError, match="Refusing to run"):
         check_test_database(test_name=test_name, app_name=app_name)
+
+
+@pytest.mark.parametrize("secret", ["too-short", "replace-with-a-long-random-value-1234567890"])
+def test_weak_session_secret_is_refused(monkeypatch, secret):
+    monkeypatch.setenv("SESSION_SECRET", secret)
+
+    with pytest.raises(RuntimeError, match="SESSION_SECRET must be"):
+        load_session_secret()

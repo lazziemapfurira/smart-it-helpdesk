@@ -2,7 +2,8 @@
 
 from dataclasses import replace
 
-from app.main import app, database_settings, get_database_settings
+from app.dependencies import database_settings, get_database_settings
+from app.main import app
 
 
 def test_home_page_when_database_is_connected(client):

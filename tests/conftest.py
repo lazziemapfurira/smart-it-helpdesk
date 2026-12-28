@@ -3,6 +3,7 @@
 import os
 
 import pytest
+from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
 
 from app.config import read_setting
@@ -13,16 +14,24 @@ from tests.safety import check_test_database
 test_database = read_setting("TEST_DB_NAME")
 check_test_database(test_name=test_database, app_name=read_setting("DB_NAME"))
 os.environ["DB_NAME"] = test_database
+os.environ["SESSION_SECRET"] = "only-for-tests-" * 4
 
 from app.database import connect  # noqa: E402
-from app.main import app, database_settings  # noqa: E402
+from app.dependencies import database_settings, get_connection  # noqa: E402
+from app.main import app  # noqa: E402
+from app.services import passwords  # noqa: E402
 from scripts.apply_sql import apply_sql_files  # noqa: E402
+
+# Hashing is slow on purpose, to slow down attackers. Tests hash many throwaway
+# passwords, so they use a lighter setting. The app keeps the strong one.
+passwords.hasher = PasswordHasher(time_cost=1, memory_cost=1024, parallelism=1)
 
 
 @pytest.fixture
 def client():
     """A pretend browser that requests pages without starting a server."""
-    with TestClient(app) as test_client:
+    # https, because the login cookie is refused over plain http.
+    with TestClient(app, base_url="https://testserver", follow_redirects=False) as test_client:
         yield test_client
     app.dependency_overrides.clear()
 
@@ -47,3 +56,11 @@ def db(fresh_tables):
     yield connection
     connection.rollback()
     connection.close()
+
+
+@pytest.fixture
+def client_with_db(client, db):
+    """A pretend browser whose pages share this test's connection, so they see
+    its data and everything is undone afterwards."""
+    app.dependency_overrides[get_connection] = lambda: db
+    return client

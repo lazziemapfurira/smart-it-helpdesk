@@ -38,6 +38,12 @@ Add the fictional teams, categories and staff. This is also safe to run again:
 .\.venv\Scripts\python.exe -m scripts.add_starter_data
 ```
 
+Choose a `DEMO_PASSWORD` in `.env`, then give it to all the fictional staff:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.set_demo_passwords
+```
+
 ## Run the app
 
 ```powershell

@@ -54,11 +54,11 @@ You should see `Running`.
 pgAdmin 4 is a desktop app for looking inside PostgreSQL. It comes with the PostgreSQL installer.
 
 1. Press the **Windows** key, type `pgAdmin 4` and open it.
-2. On the left, open **Servers**, then **PostgreSQL 18**. Enter the `postgres` password you chose in the installer.
-3. Open **Databases > helpdesk_dev > Schemas > public > Tables**.
+2. The first time only, right-click **Servers** and choose **Register > Server**. Name it `Helpdesk`. On the **Connection** tab, enter host `localhost`, port `5432`, maintenance database `helpdesk_dev`, username `helpdesk_app` and the `DB_PASSWORD` value from `.env`, without the quotes. Click **Save**.
+3. On the left, open **Helpdesk > Databases > helpdesk_dev > Schemas > public > Tables**.
 4. Right-click a table, such as `staff`, and choose **View/Edit Data > All Rows**.
 
-If a new table or row is missing, right-click **Tables** and choose **Refresh**, or view the rows again. You are logged in as the administrator here, so look but do not edit or delete.
+If a new table or row is missing, right-click **Tables** and choose **Refresh**, or view the rows again. Look, but do not edit or delete: changes made here skip the ticket history.
 
 ## Open the development database
 
@@ -91,6 +91,22 @@ Adds the fictional teams, categories and staff. It is safe to run again: anythin
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.add_starter_data
 ```
+
+## Set the demo password
+
+All the fictional staff share one password. Put it on the `DEMO_PASSWORD` line of `.env`, save, then run this. Run it again whenever you change the password.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.set_demo_passwords
+```
+
+Then log in at <http://127.0.0.1:8000/login> with any of these:
+
+| Role | Email |
+|---|---|
+| Requester | `rudo.example@musasaridge.example` |
+| Technician | `tariro.sample@musasaridge.example` |
+| Admin | `farai.demo@musasaridge.example` |
 
 ## See what changed in Git
 

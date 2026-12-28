@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Smart IT Helpdesk{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <a href="/">Musasa Ridge Distributors</a>
+      {% if staff %}
+      <form method="post" action="/logout">
+        <input type="hidden" name="form_token" value="{{ form_token() }}">
+        <span>{{ staff.full_name }}</span>
+        <button type="submit">Log out</button>
+      </form>
+      {% endif %}
+    </div>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p>This is a portfolio project. The company is fictional.</p>
+  </footer>
+</body>
+</html>
