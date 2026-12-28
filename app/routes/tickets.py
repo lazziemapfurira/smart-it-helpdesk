@@ -1,4 +1,4 @@
-"""The form for logging a new request."""
+"""Logging a request, listing your own, and the page for one ticket."""
 
 from typing import Annotated
 
@@ -7,7 +7,7 @@ from fastapi.responses import RedirectResponse
 
 from app.dependencies import Connection, LoggedInStaff, check_form_token
 from app.routes.accounts import SEE_OTHER
-from app.services import tickets
+from app.services import tickets, viewing
 from app.services.tickets import NewTicket
 from app.templating import render
 
@@ -59,3 +59,26 @@ def submit_ticket(
     # The home page shows this reference once, then forgets it.
     request.session["new_reference"] = tickets.create_ticket(connection, staff.staff_id, ticket)
     return RedirectResponse("/", SEE_OTHER)
+
+
+@router.get("/tickets")
+def my_requests(request: Request, connection: Connection, staff: LoggedInStaff):
+    own_tickets = viewing.list_own_tickets(connection, staff)
+    return render(request, "my_requests.html", staff, tickets=own_tickets)
+
+
+# This stays below /tickets/new, because the first matching address wins.
+@router.get("/tickets/{reference}")
+def show_ticket(request: Request, connection: Connection, staff: LoggedInStaff, reference: str):
+    ticket = viewing.find_ticket(connection, reference, staff)
+    if ticket is None:
+        # The same page whether it is missing or someone else's, so it gives nothing away.
+        return render(request, "ticket_not_found.html", staff, status_code=404)
+    return render(
+        request,
+        "ticket.html",
+        staff,
+        ticket=ticket,
+        comments=viewing.list_comments(connection, ticket, staff),
+        events=viewing.list_events(connection, ticket, staff),
+    )

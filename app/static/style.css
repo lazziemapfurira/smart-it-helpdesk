@@ -158,3 +158,54 @@ td {
   min-width: 10rem;
   overflow-wrap: anywhere;
 }
+
+.back {
+  margin: 0;
+}
+
+.typed-title {
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.details dt {
+  color: #52606d;
+  font-size: 0.9rem;
+}
+
+.details dd {
+  margin: 0;
+}
+
+.message {
+  margin-bottom: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #d5dbe1;
+  background: #ffffff;
+}
+
+.message-top {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.internal {
+  border-color: #c9a227;
+  background: #fff8e1;
+}
+
+/* Keep the line breaks that people typed. */
+.typed {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.history {
+  padding-left: 1.25rem;
+}

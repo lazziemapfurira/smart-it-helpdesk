@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket.reference }} - Smart IT Helpdesk{% endblock %}
+{% block content %}
+<p class="back">{% if staff.is_support %}<a href="/queue">Ticket queue</a>{% else %}<a href="/tickets">My requests</a>{% endif %}</p>
+<h1 class="typed-title">{{ ticket.title }}</h1>
+<dl class="details">
+  <div><dt>Reference</dt><dd>{{ ticket.reference }}</dd></div>
+  <div><dt>Status</dt><dd>{{ ticket.status }}</dd></div>
+  <div><dt>Assigned to</dt><dd>{{ ticket.assignee or "Nobody yet" }}</dd></div>
+  <div><dt>Requester</dt><dd>{{ ticket.requester }}, {{ ticket.department }}</dd></div>
+  <div><dt>Category</dt><dd>{{ ticket.category }}</dd></div>
+  <div><dt>Impact</dt><dd>{{ ticket.impact }}</dd></div>
+  <div><dt>Urgency</dt><dd>{{ ticket.urgency }}</dd></div>
+  <div><dt>Sent</dt><dd>{{ ticket.created_at|harare_time }}</dd></div>
+</dl>
+
+<h2>What is wrong</h2>
+<div class="message typed">{{ ticket.description }}</div>
+
+<h2>Conversation</h2>
+{% for comment in comments %}
+<article class="message{% if comment.is_internal %} internal{% endif %}">
+  <p class="message-top"><strong>{{ comment.author }}</strong> {{ comment.created_at|harare_time }}{% if comment.is_internal %} <strong>Internal note, hidden from the requester</strong>{% endif %}</p>
+  <div class="typed">{{ comment.body }}</div>
+</article>
+{% else %}
+<p>No replies yet.</p>
+{% endfor %}
+
+<h2>History</h2>
+<ul class="history">
+  {% for event in events %}
+  <li>{{ event.created_at|harare_time }}: {{ event.label }}{% if event.old_value %}, from {{ event.old_value }}{% endif %}{% if event.new_value and event.event_type != "created" %} to {{ event.new_value }}{% endif %}, by {{ event.actor or "the system" }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}

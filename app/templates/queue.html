@@ -46,7 +46,7 @@
     <tbody>
       {% for ticket in tickets %}
       <tr>
-        <td class="nowrap">{{ ticket.reference }}</td>
+        <td class="nowrap"><a href="/tickets/{{ ticket.reference }}">{{ ticket.reference }}</a></td>
         <td class="ticket-title">{{ ticket.title }}</td>
         <td>{{ ticket.requester }}<br><small>{{ ticket.department }}</small></td>
         <td>{{ ticket.category }}</td>

@@ -2,7 +2,7 @@
 {% block content %}
 <h1>Smart IT Helpdesk</h1>
 {% if new_reference %}
-<p class="status status-ok" role="status"><strong>Request sent.</strong> Your reference is {{ new_reference }}.</p>
+<p class="status status-ok" role="status"><strong>Request sent.</strong> Your reference is <a href="/tickets/{{ new_reference }}">{{ new_reference }}</a>.</p>
 {% endif %}
 {% if not database_ok %}
 <p class="status status-error"><strong>Database not connected.</strong> Check that PostgreSQL is running, then refresh this page.</p>
@@ -12,6 +12,7 @@
 <p>You are logged in as {{ staff.full_name }} ({{ staff.role }}).</p>
 <p>
   <a class="button" href="/tickets/new">New request</a>
+  <a class="button" href="/tickets">My requests</a>
   {% if staff.is_support %}<a class="button" href="/queue">Ticket queue</a>{% endif %}
 </p>
 {% else %}

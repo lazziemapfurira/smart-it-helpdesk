@@ -1,5 +1,6 @@
 """The queue: only support staff may open it, and its filters find the right tickets."""
 
+import re
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -57,7 +58,7 @@ def shown(client, **filters):
     """Return the ticket numbers on the page, in the order shown."""
     page = client.get("/queue", params=filters)
     assert page.status_code == 200
-    return [int(part[:5]) for part in page.text.split("HD-2027-")[1:]]
+    return [int(number) for number in re.findall(r">HD-2027-(\d{5})<", page.text)]
 
 
 def test_requester_is_refused(client_with_db, tickets_db):

@@ -66,13 +66,19 @@ def committed_staff(fresh_tables):
     rebuild_tables()
 
 
-@pytest.fixture
-def db(fresh_tables):
-    """A connection whose changes are undone after each test."""
+@pytest.fixture(scope="session")
+def shared_connection(fresh_tables):
+    """Connecting is the slowest part of a test, so do it once per test run."""
     connection = connect(database_settings)
     yield connection
-    connection.rollback()
     connection.close()
+
+
+@pytest.fixture
+def db(shared_connection):
+    """A connection whose changes are undone after each test."""
+    yield shared_connection
+    shared_connection.rollback()
 
 
 @pytest.fixture
