@@ -10,8 +10,8 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import load_session_secret
-from app.dependencies import Connection, CurrentStaff, FormRefused, LoginRequired
-from app.routes import accounts, tickets
+from app.dependencies import Connection, CurrentStaff, FormRefused, LoginRequired, NotAllowed
+from app.routes import accounts, queue, tickets
 from app.templating import render
 
 logger = logging.getLogger("uvicorn.error")
@@ -36,6 +36,7 @@ app.add_middleware(
 app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent / "static"), name="static")
 app.include_router(accounts.router)
 app.include_router(tickets.router)
+app.include_router(queue.router)
 
 
 @app.get("/")
@@ -56,6 +57,11 @@ def show_database_down(request: Request, error: psycopg.OperationalError):
 @app.exception_handler(LoginRequired)
 def send_to_login(request: Request, error: LoginRequired):
     return RedirectResponse("/login", accounts.SEE_OTHER)
+
+
+@app.exception_handler(NotAllowed)
+def show_not_allowed(request: Request, error: NotAllowed):
+    return render(request, "not_allowed.html", error.staff, status_code=403)
 
 
 @app.exception_handler(FormRefused)

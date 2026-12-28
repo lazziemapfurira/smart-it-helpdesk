@@ -55,6 +55,23 @@ def require_staff(staff: CurrentStaff) -> Staff:
 LoggedInStaff = Annotated[Staff, Depends(require_staff)]
 
 
+class NotAllowed(Exception):
+    """Someone logged in asked for a page that their role may not see."""
+
+    def __init__(self, staff: Staff):
+        self.staff = staff
+
+
+def require_support(staff: LoggedInStaff) -> Staff:
+    if not staff.is_support:
+        raise NotAllowed(staff)
+    return staff
+
+
+# For pages that only technicians and admins may use.
+SupportStaff = Annotated[Staff, Depends(require_support)]
+
+
 class FormRefused(Exception):
     """A form arrived without the secret value that our own pages include."""
 

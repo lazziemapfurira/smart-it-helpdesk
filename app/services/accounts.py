@@ -13,6 +13,10 @@ class Staff:
     full_name: str
     role: str
 
+    @property
+    def is_support(self) -> bool:
+        return self.role in ("technician", "admin")
+
 
 def check_login(connection: psycopg.Connection, email: str, password: str) -> Staff | None:
     """Return the staff member if the details are right and the account is active."""

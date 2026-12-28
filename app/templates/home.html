@@ -10,7 +10,10 @@
 <p class="status status-ok"><strong>Database connected.</strong> The helpdesk is ready.</p>
 {% if staff %}
 <p>You are logged in as {{ staff.full_name }} ({{ staff.role }}).</p>
-<p><a class="button" href="/tickets/new">New request</a></p>
+<p>
+  <a class="button" href="/tickets/new">New request</a>
+  {% if staff.is_support %}<a class="button" href="/queue">Ticket queue</a>{% endif %}
+</p>
 {% else %}
 <p><a class="button" href="/login">Log in</a></p>
 {% endif %}

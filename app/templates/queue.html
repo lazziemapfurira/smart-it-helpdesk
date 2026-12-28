@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Ticket queue - Smart IT Helpdesk{% endblock %}
+
+{% macro choices(field, label, options, chosen) %}
+<div>
+  <label for="{{ field }}">{{ label }}</label>
+  <select id="{{ field }}" name="{{ field }}">
+    {% for value, text in options %}
+    <option value="{{ value }}"{% if value|string == chosen %} selected{% endif %}>{{ text }}</option>
+    {% endfor %}
+  </select>
+</div>
+{% endmacro %}
+
+{% block content %}
+<h1>Ticket queue</h1>
+<form class="filters" method="get" action="/queue">
+  <div>
+    <label for="search">Reference, title or requester</label>
+    <input id="search" name="search" type="search" value="{{ filters.search }}">
+  </div>
+  {{ choices("status", "Status", statuses, filters.status) }}
+  {{ choices("category_id", "Category", categories, filters.category_id) }}
+  {{ choices("assigned", "Assigned to", assignments, filters.assigned) }}
+  <button type="submit">Apply</button>
+  <a href="/queue">Clear</a>
+</form>
+
+{% if tickets %}
+<p>{% if total > tickets|length %}Showing the oldest {{ tickets|length }} of {{ total }} tickets. Use the filters to narrow the list.{% else %}{{ total }} ticket{{ "" if total == 1 else "s" }}, oldest first.{% endif %}</p>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Reference</th>
+        <th scope="col">Title</th>
+        <th scope="col">Requester</th>
+        <th scope="col">Category</th>
+        <th scope="col">Impact</th>
+        <th scope="col">Urgency</th>
+        <th scope="col">Status</th>
+        <th scope="col">Assigned to</th>
+        <th scope="col">Logged</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ticket in tickets %}
+      <tr>
+        <td class="nowrap">{{ ticket.reference }}</td>
+        <td class="ticket-title">{{ ticket.title }}</td>
+        <td>{{ ticket.requester }}<br><small>{{ ticket.department }}</small></td>
+        <td>{{ ticket.category }}</td>
+        <td>{{ ticket.impact }}</td>
+        <td>{{ ticket.urgency }}</td>
+        <td>{{ ticket.status }}</td>
+        <td>{{ ticket.assignee or "Nobody yet" }}</td>
+        <td class="nowrap">{{ ticket.created_at|harare_time }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>No tickets match.</p>
+{% endif %}
+{% endblock %}

@@ -1,6 +1,8 @@
 """Turns a template into a page. Jinja2 escapes all text it puts into the HTML."""
 
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from fastapi import Request
 from fastapi.responses import HTMLResponse
@@ -10,6 +12,17 @@ from app.dependencies import form_token
 from app.services.accounts import Staff
 
 templates = Jinja2Templates(directory=Path(__file__).resolve().parent / "templates")
+
+HARARE = ZoneInfo("Africa/Harare")
+
+
+def harare_time(moment: datetime) -> str:
+    """Times are stored in UTC and shown in Harare time, such as 2 Mar 2027, 00:31."""
+    local = moment.astimezone(HARARE)
+    return f"{local.day} {local:%b %Y, %H:%M}"
+
+
+templates.env.filters["harare_time"] = harare_time
 
 
 def render(
