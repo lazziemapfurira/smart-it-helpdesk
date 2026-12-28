@@ -95,7 +95,7 @@ A web helpdesk for a **fictional** Harare company, Musasa Ridge Distributors. St
 - [x] Automatic team routing from `routing_rules`
 - [x] Response and resolution due times in working hours
 - [x] Clock pauses during Waiting on user
-- [ ] `check_overdue.py` sends "due soon" and "overdue" emails, once each per ticket and deadline
+- [x] `check_overdue.py` sends "due soon" and "overdue" emails, once each per ticket and deadline
 - [x] Safety setting that sends every email to your own address
 - [x] Task Scheduler runs the check every 15 minutes and writes a log
 
