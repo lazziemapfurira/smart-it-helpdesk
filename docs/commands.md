@@ -124,6 +124,32 @@ Send the alerts:
 .\.venv\Scripts\python.exe -m scripts.check_overdue
 ```
 
+## Check automatically every 15 minutes
+
+This sets up a task in Windows Task Scheduler. It runs only while you are logged in and the computer is awake.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\schedule_check.ps1
+```
+
+See the last few runs:
+
+```powershell
+Get-Content logs\check_overdue.log -Tail 5
+```
+
+Run it now, without waiting:
+
+```powershell
+Start-ScheduledTask -TaskName 'Smart IT Helpdesk overdue check'
+```
+
+Stop it for good:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\schedule_check.ps1 -Remove
+```
+
 ## Set the demo password
 
 All the fictional staff share one password. Put it on the `DEMO_PASSWORD` line of `.env`, save, then run this. Run it again whenever you change the password.

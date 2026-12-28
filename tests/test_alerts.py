@@ -1,12 +1,14 @@
 """The right alerts go out, to the right people, once each."""
 
 import smtplib
+import sys
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from app.services import working
 from app.services.alerts import find_alerts, send_alert
+from app.services.deadlines import harare_time
 from scripts import check_overdue
 from tests.test_routing import ADMIN, new_ticket
 from tests.test_work_ticket import KUDZAI, TARIRO, get_staff, move_to
@@ -170,7 +172,7 @@ def test_email_says_what_is_late_in_harare_time(staff_db, p2):
 # The script itself
 
 
-def test_script_sends_and_then_has_nothing_new(staff_db, p2, monkeypatch, capsys):
+def test_script_sends_and_then_has_nothing_new(staff_db, p2, monkeypatch, caplog):
     outbox = Outbox()
     monkeypatch.setattr(check_overdue, "load_mail_settings", lambda: None)
     monkeypatch.setattr(check_overdue, "Mailbox", lambda settings: outbox)
@@ -179,13 +181,13 @@ def test_script_sends_and_then_has_nothing_new(staff_db, p2, monkeypatch, capsys
     assert check_overdue.check_overdue(staff_db, RESPONSE_DUE)
 
     assert len(outbox.subjects) == 1
-    assert capsys.readouterr().out.splitlines()[1] == "No new alerts."
+    assert caplog.messages[1] == "No new alerts."
 
 
-def test_preview_sends_and_records_nothing(staff_db, p2, capsys):
+def test_preview_sends_and_records_nothing(staff_db, p2, caplog):
     assert check_overdue.check_overdue(staff_db, RESPONSE_DUE, preview=True)
 
-    assert "Would send: Due soon" in capsys.readouterr().out
+    assert "Would send: Due soon" in caplog.text
     assert kinds(staff_db, RESPONSE_DUE) == [("First response", "Due soon")]
 
 
@@ -197,7 +199,7 @@ def test_script_refuses_to_send_without_the_override(staff_db, p2, monkeypatch):
     assert kinds(staff_db, RESPONSE_DUE) == [("First response", "Due soon")]
 
 
-def test_one_failure_does_not_stop_the_other_alerts(staff_db, p2, monkeypatch, capsys):
+def test_one_failure_does_not_stop_the_other_alerts(staff_db, p2, monkeypatch, caplog):
     class HalfBroken(Outbox):
         def send(self, subject, body):
             if "first response" in subject:
@@ -209,5 +211,47 @@ def test_one_failure_does_not_stop_the_other_alerts(staff_db, p2, monkeypatch, c
 
     assert not check_overdue.check_overdue(staff_db, RESOLUTION_DUE + MINUTE)
 
-    assert "Not sent, will try again next time" in capsys.readouterr().out
+    assert "Not sent, will try again next time" in caplog.text
     assert kinds(staff_db, RESOLUTION_DUE + MINUTE) == [("First response", "Overdue")]
+
+
+# The log file, which is all there is to go on when a scheduled run fails
+
+
+@pytest.fixture
+def log_file(tmp_path, monkeypatch, fresh_tables):
+    file = tmp_path / "logs" / "check_overdue.log"
+    monkeypatch.setattr(check_overdue, "LOG_FILE", file)
+    monkeypatch.setattr(sys, "argv", ["check_overdue", "--log"])
+    return file
+
+
+def test_each_run_adds_a_line_to_the_log(log_file):
+    check_overdue.main()
+    check_overdue.main()
+
+    lines = log_file.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 2
+    assert all(line.endswith("  No new alerts.") for line in lines)
+    assert lines[0].startswith(harare_time(datetime.now(UTC))[:6])
+
+
+@pytest.mark.parametrize(
+    ("error", "message"),
+    [
+        (smtplib.SMTPAuthenticationError(535, b"no"), "Gmail refused the login"),
+        (TimeoutError("timed out"), "The check failed: timed out"),
+        (KeyError("bug"), "not expected"),
+    ],
+)
+def test_failed_run_is_logged_and_reported_to_task_scheduler(log_file, monkeypatch, error, message):
+    def fail(*args):
+        raise error
+
+    monkeypatch.setattr(check_overdue, "find_alerts", fail)
+
+    with pytest.raises(SystemExit) as stopped:
+        check_overdue.main()
+
+    assert stopped.value.code == 1
+    assert message in log_file.read_text(encoding="utf-8")
