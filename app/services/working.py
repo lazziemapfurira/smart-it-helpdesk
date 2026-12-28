@@ -172,11 +172,13 @@ def change_status(
         {"new_status": new_status, "now": now, "new_due": new_due, "ticket_id": ticket_id},
     )
     add_event(connection, ticket_id, actor, "status_changed", now, ticket.status, new_status)
-    if new_due != ticket.resolution_due_at:
-        add_event(
-            connection, ticket_id, actor, "resolution_due_changed", now,
-            harare_time(ticket.resolution_due_at), harare_time(new_due),
-        )
+    if new_due:
+        old_text, new_text = harare_time(ticket.resolution_due_at), harare_time(new_due)
+        # A pause of a few seconds moves the deadline, but not by enough to show.
+        if new_text != old_text:
+            add_event(
+                connection, ticket_id, actor, "resolution_due_changed", now, old_text, new_text
+            )
 
 
 def add_comment(

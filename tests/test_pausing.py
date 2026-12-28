@@ -70,6 +70,19 @@ def test_reopening_continues_with_the_time_that_was_left(staff_db, ticket_id, ta
     assert new_due > old_due
 
 
+def test_pause_too_short_to_show_adds_no_history_line(staff_db, ticket_id, tariro):
+    move_to(staff_db, ticket_id, "Waiting on user")
+    # Whole minutes, and a pause that starts now, so only a moment passes.
+    staff_db.execute(
+        "UPDATE tickets SET clock_paused_at = now(),"
+        " resolution_due_at = date_trunc('minute', resolution_due_at) + interval '10 days'"
+    )
+
+    working.change_status(staff_db, ticket_id, tariro, "In progress")
+
+    assert "resolution_due_changed" not in [kind for _, kind, *_ in history(staff_db)]
+
+
 def test_closing_does_not_move_the_deadline(staff_db, ticket_id, tariro):
     move_to(staff_db, ticket_id, "Resolved")
     go_back_a_week(staff_db)
