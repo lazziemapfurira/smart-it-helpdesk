@@ -166,6 +166,30 @@ Then log in at <http://127.0.0.1:8000/login> with any of these:
 | Technician | `tariro.sample@musasaridge.example` |
 | Admin | `farai.demo@musasaridge.example` |
 
+## Build the demo data for Power BI
+
+The generated tickets live in their own database, `helpdesk_demo`, so they never mix with yours or trigger alerts.
+
+**Once only**, create the database and the read-only account. This asks for your `postgres` password first, then for a new password for the reader, twice:
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U postgres -d postgres -f scripts\create_demo_database.sql
+```
+
+Put the reader's password on the `REPORTING_DB_PASSWORD` line of `.env`. Then fill the database. Running this again rebuilds the same tickets:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.build_demo_data
+```
+
+Print the figures to compare with Power BI:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.check_figures
+```
+
+[powerbi/build-guide.md](../powerbi/build-guide.md) explains how to build the report.
+
 ## See what changed in Git
 
 ```powershell
