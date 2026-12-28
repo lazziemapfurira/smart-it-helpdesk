@@ -1,4 +1,4 @@
-"""Adds the fictional teams, categories and staff the helpdesk needs to start.
+"""Adds the fictional teams, categories, staff and rules the helpdesk needs to start.
 
 Run from the project folder:  python -m scripts.add_starter_data
 
@@ -25,6 +25,22 @@ CATEGORIES = [
     "Not sure",
 ]
 
+# Which team first receives each category.
+ROUTING_RULES = {
+    "Hardware": "Service Desk",
+    "Printing": "Service Desk",
+    "Network": "Infrastructure",
+    "Software": "Applications",
+    "Email": "Applications",
+    "Access and accounts": "Security and Access",
+    "Security": "Security and Access",
+    "Other": "Service Desk",
+    "Not sure": "Service Desk",
+}
+
+# (priority, working hours to first response, working hours to resolution)
+SLA_TARGETS = [("P1", 1, 4), ("P2", 2, 9), ("P3", 4, 27), ("P4", 9, 45)]
+
 # Every person here is made up. Addresses ending in .example can never be real.
 # (full name, email name, role, department, support team)
 STAFF = [
@@ -50,7 +66,7 @@ NO_PASSWORD = "!"
 
 def add_starter_data(connection: psycopg.Connection) -> dict[str, int]:
     """Add whatever is missing and return how many rows were added. The caller commits."""
-    added = {"teams": 0, "categories": 0, "staff": 0}
+    added = {"teams": 0, "categories": 0, "routing rules": 0, "targets": 0, "staff": 0}
 
     for name in TEAMS:
         added["teams"] += connection.execute(
@@ -62,6 +78,26 @@ def add_starter_data(connection: psycopg.Connection) -> dict[str, int]:
         added["categories"] += connection.execute(
             "INSERT INTO categories (name, sort_order) VALUES (%s, %s) ON CONFLICT (name) DO NOTHING",
             (name, sort_order),
+        ).rowcount
+
+    for category, team in ROUTING_RULES.items():
+        added["routing rules"] += connection.execute(
+            """
+            INSERT INTO routing_rules (category_id, team_id)
+            SELECT c.category_id, t.team_id FROM categories c CROSS JOIN teams t
+            WHERE c.name = %s AND t.name = %s
+            ON CONFLICT (category_id) DO NOTHING
+            """,
+            (category, team),
+        ).rowcount
+
+    for priority, response_hours, resolution_hours in SLA_TARGETS:
+        added["targets"] += connection.execute(
+            """
+            INSERT INTO sla_targets (priority, response_hours, resolution_hours)
+            VALUES (%s, %s, %s) ON CONFLICT (priority) DO NOTHING
+            """,
+            (priority, response_hours, resolution_hours),
         ).rowcount
 
     for full_name, email_name, role, department, team in STAFF:

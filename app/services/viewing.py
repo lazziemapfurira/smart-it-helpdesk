@@ -18,13 +18,17 @@ EVENT_LABELS = {
     "created": "Request sent",
     "assigned": "Assigned",
     "status_changed": "Status changed",
+    "priority_set": "Priority set",
+    "team_changed": "Team changed",
     "replied": "Reply added",
     "internal_note_added": "Internal note added",
 }
 
 # Requesters see only these kinds. Anything not listed stays hidden from them,
 # so a new kind of event cannot reveal an internal note by accident.
-EVENTS_FOR_REQUESTERS = ["created", "assigned", "status_changed", "replied"]
+EVENTS_FOR_REQUESTERS = [
+    "created", "assigned", "status_changed", "priority_set", "team_changed", "replied",
+]
 
 
 @dataclass(frozen=True)
@@ -38,6 +42,8 @@ class Ticket:
     category: str
     impact: str
     urgency: str
+    priority: str | None  # empty only on tickets closed before Phase 2
+    team: str | None
     status: str
     assignee_id: int | None
     assignee: str | None
@@ -81,12 +87,13 @@ def find_ticket(connection: psycopg.Connection, reference: str, viewer: Staff) -
     row = connection.execute(
         """
         SELECT t.ticket_id, t.reference, t.title, t.description, requester.full_name,
-               requester.department, c.name, t.impact, t.urgency, t.status,
-               t.assignee_id, assignee.full_name, t.created_at
+               requester.department, c.name, t.impact, t.urgency, t.priority,
+               teams.name, t.status, t.assignee_id, assignee.full_name, t.created_at
         FROM tickets t
         JOIN staff requester ON requester.staff_id = t.requester_id
         JOIN categories c ON c.category_id = t.category_id
         LEFT JOIN staff assignee ON assignee.staff_id = t.assignee_id
+        LEFT JOIN teams ON teams.team_id = t.team_id
         WHERE t.reference = %s AND (%s OR t.requester_id = %s)
         """,
         (reference, viewer.is_support, viewer.staff_id),

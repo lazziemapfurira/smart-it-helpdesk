@@ -2,7 +2,7 @@
 
 A web helpdesk for Musasa Ridge Distributors, a **fictional** company in Harare. All people, tickets and email addresses in this project are made up.
 
-**Status:** in progress (Phase 1, core tickets). See [ROADMAP.md](ROADMAP.md) for the plan.
+**Status:** in progress (Phase 2, routing, deadlines and alerts). See [ROADMAP.md](ROADMAP.md) for the plan.
 
 ## Built with
 
@@ -32,7 +32,7 @@ Create the tables. Run this again whenever a new file appears in `sql/`; files a
 .\.venv\Scripts\python.exe -m scripts.apply_sql
 ```
 
-Add the fictional teams, categories and staff. This is also safe to run again:
+Add the fictional teams, categories, routing rules, targets and staff. This is also safe to run again:
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.add_starter_data

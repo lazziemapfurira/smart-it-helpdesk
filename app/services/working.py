@@ -36,7 +36,8 @@ class ChangeRefused(Exception):
 class SupportPerson:
     staff_id: int
     full_name: str
-    team: str | None  # admins may have no team
+    team_id: int | None  # admins may have no team
+    team: str | None
 
 
 @dataclass(frozen=True)
@@ -46,13 +47,15 @@ class LockedTicket:
     status: str
     assignee_id: int | None
     assignee: str | None
+    team_id: int | None
+    team: str | None
 
 
 def list_support_people(connection: psycopg.Connection) -> list[SupportPerson]:
     """Return everyone a ticket can be assigned to."""
     rows = connection.execute(
         """
-        SELECT s.staff_id, s.full_name, t.name
+        SELECT s.staff_id, s.full_name, t.team_id, t.name
         FROM staff s LEFT JOIN teams t ON t.team_id = s.team_id
         WHERE s.is_active AND s.role IN ('technician', 'admin')
         ORDER BY s.full_name
@@ -66,8 +69,11 @@ def lock_ticket(connection: psycopg.Connection, ticket_id: int) -> LockedTicket:
     connection.execute("SELECT 1 FROM tickets WHERE ticket_id = %s FOR UPDATE", (ticket_id,))
     row = connection.execute(
         """
-        SELECT t.ticket_id, t.requester_id, t.status, t.assignee_id, s.full_name
-        FROM tickets t LEFT JOIN staff s ON s.staff_id = t.assignee_id
+        SELECT t.ticket_id, t.requester_id, t.status, t.assignee_id, s.full_name,
+               t.team_id, teams.name
+        FROM tickets t
+        LEFT JOIN staff s ON s.staff_id = t.assignee_id
+        LEFT JOIN teams ON teams.team_id = t.team_id
         WHERE t.ticket_id = %s
         """,
         (ticket_id,),
@@ -86,7 +92,11 @@ def add_event(connection, ticket_id, actor, event_type, now, old_value=None, new
 
 
 def assign(connection: psycopg.Connection, ticket_id: int, actor: Staff, assignee_id: str) -> None:
-    """Give the ticket to a technician or admin. A New ticket becomes Assigned."""
+    """Give the ticket to a technician or admin. A New ticket becomes Assigned.
+
+    The ticket moves to that person's team, which is how a "Not sure" request
+    gets sorted. An admin without a team leaves the ticket where it is.
+    """
     people = {str(person.staff_id): person for person in list_support_people(connection)}
     if assignee_id not in people:
         raise ChangeRefused("Choose someone from the support team.")
@@ -100,11 +110,17 @@ def assign(connection: psycopg.Connection, ticket_id: int, actor: Staff, assigne
 
     now = datetime.now(UTC)
     new_status = "Assigned" if ticket.status == "New" else ticket.status
+    new_team_id = person.team_id or ticket.team_id
     connection.execute(
-        "UPDATE tickets SET assignee_id = %s, status = %s, updated_at = %s WHERE ticket_id = %s",
-        (person.staff_id, new_status, now, ticket_id),
+        """
+        UPDATE tickets SET assignee_id = %s, team_id = %s, status = %s, updated_at = %s
+        WHERE ticket_id = %s
+        """,
+        (person.staff_id, new_team_id, new_status, now, ticket_id),
     )
     add_event(connection, ticket_id, actor, "assigned", now, ticket.assignee, person.full_name)
+    if new_team_id != ticket.team_id:
+        add_event(connection, ticket_id, actor, "team_changed", now, ticket.team, person.team)
     if new_status != ticket.status:
         add_event(connection, ticket_id, actor, "status_changed", now, ticket.status, new_status)
 

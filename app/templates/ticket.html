@@ -20,6 +20,8 @@
 <dl class="details">
   <div><dt>Reference</dt><dd>{{ ticket.reference }}</dd></div>
   <div><dt>Status</dt><dd>{{ ticket.status }}</dd></div>
+  <div><dt>Priority</dt><dd>{{ ticket.priority or "Not set" }}</dd></div>
+  <div><dt>Team</dt><dd>{{ ticket.team or "No team" }}</dd></div>
   <div><dt>Assigned to</dt><dd>{{ ticket.assignee or "Nobody yet" }}</dd></div>
   <div><dt>Requester</dt><dd>{{ ticket.requester }}, {{ ticket.department }}</dd></div>
   <div><dt>Category</dt><dd>{{ ticket.category }}</dd></div>

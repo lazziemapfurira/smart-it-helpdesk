@@ -4,8 +4,10 @@ from scripts.add_starter_data import NO_PASSWORD, add_starter_data
 
 
 def test_starter_data_is_added_only_once(db):
-    assert add_starter_data(db) == {"teams": 4, "categories": 9, "staff": 12}
-    assert add_starter_data(db) == {"teams": 0, "categories": 0, "staff": 0}
+    assert add_starter_data(db) == {
+        "teams": 4, "categories": 9, "routing rules": 9, "targets": 4, "staff": 12
+    }
+    assert set(add_starter_data(db).values()) == {0}
 
 
 def test_running_it_again_keeps_later_changes(db):
@@ -16,6 +18,14 @@ def test_running_it_again_keeps_later_changes(db):
 
     row = db.execute("SELECT department FROM staff WHERE email LIKE 'rudo.%'").fetchone()
     assert row[0] == "Marketing"
+
+
+def test_targets_match_the_roadmap(db):
+    add_starter_data(db)
+
+    rows = db.execute("SELECT * FROM sla_targets ORDER BY priority").fetchall()
+
+    assert rows == [("P1", 1, 4), ("P2", 2, 9), ("P3", 4, 27), ("P4", 9, 45)]
 
 
 def test_every_team_has_a_technician(db):

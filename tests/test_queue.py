@@ -112,7 +112,8 @@ def test_losing_the_role_ends_access_at_once(technician, tickets_db):
         ({"search": "laptop"}, []),  # closed, so hidden until asked for
         ({"search": "laptop", "status": "all"}, [5]),
         # Values the page never offers are ignored.
-        ({"status": "Lost", "category_id": "abc", "assigned": "x", "search": "\x00"}, [1, 2, 3]),
+        ({"status": "Lost", "category_id": "abc", "assigned": "x", "search": "\x00",
+          "priority": "P9", "team_id": "abc"}, [1, 2, 3]),
     ],
 )
 def test_search_and_filters(technician, filters, expected):
@@ -127,11 +128,26 @@ def test_category_filter(technician, tickets_db):
     assert shown(technician, category_id=category_id) == [3]
 
 
+def test_most_urgent_comes_first_then_oldest(technician, tickets_db):
+    tickets_db.execute("UPDATE tickets SET priority = 'P1' WHERE title = 'Wi-Fi drops'")
+    tickets_db.execute("UPDATE tickets SET priority = 'P3' WHERE title = 'Disk 100% full'")
+
+    assert shown(technician) == [3, 2, 1]  # ticket 1 has no priority, so it comes last
+    assert shown(technician, priority="P1") == [3]
+
+
+def test_team_filter(technician, tickets_db):
+    team_id = tickets_db.execute("SELECT team_id FROM teams WHERE name = 'Applications'").fetchone()[0]
+    tickets_db.execute("UPDATE tickets SET team_id = %s WHERE title = 'Printer jam'", (team_id,))
+
+    assert shown(technician, team_id=team_id) == [1]
+
+
 def test_long_list_says_how_many_are_hidden(technician, monkeypatch):
     monkeypatch.setattr(queue, "MOST_SHOWN", 2)
 
     assert shown(technician) == [1, 2]
-    assert "Showing the oldest 2 of 3 tickets" in technician.get("/queue").text
+    assert "Showing the first 2 of 3 tickets" in technician.get("/queue").text
 
 
 def test_times_are_shown_in_harare(technician):

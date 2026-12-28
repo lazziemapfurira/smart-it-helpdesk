@@ -91,8 +91,8 @@ A web helpdesk for a **fictional** Harare company, Musasa Ridge Distributors. St
 
 ## Phase 2: Routing, deadlines and alerts
 
-- [ ] Priority calculated from impact and urgency
-- [ ] Automatic team routing from `routing_rules`
+- [x] Priority calculated from impact and urgency
+- [x] Automatic team routing from `routing_rules`
 - [ ] Response and resolution due times in working hours
 - [ ] Clock pauses during Waiting on user
 - [ ] `check_overdue.py` sends "due soon" and "overdue" emails, once each per ticket and deadline

@@ -5,6 +5,8 @@ from datetime import UTC, datetime, timedelta
 
 import psycopg
 
+from app.services.routing import find_team, work_out_priority
+
 # These must match the CHECK rules on the tickets table.
 IMPACTS = ["One person", "One department", "Whole company"]
 URGENCIES = ["Low", "Medium", "High"]
@@ -109,6 +111,7 @@ def find_repeat(
 def create_ticket(connection: psycopg.Connection, requester_id: int, ticket: NewTicket) -> str:
     """Save a checked ticket with its first history row, and return its reference.
 
+    The system sets the priority and team, so the requester never picks them.
     An accidental repeat gets the first ticket's reference instead of a second ticket.
     The caller commits, so the number, ticket and history are saved together or not at all.
     """
@@ -122,13 +125,14 @@ def create_ticket(connection: psycopg.Connection, requester_id: int, ticket: New
         """
         INSERT INTO tickets
             (reference, requester_id, category_id, title, description,
-             impact, urgency, created_at, updated_at)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+             impact, urgency, priority, team_id, created_at, updated_at)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         RETURNING ticket_id, status
         """,
         (
             reference, requester_id, int(ticket.category_id), ticket.title, ticket.description,
-            ticket.impact, ticket.urgency, created_at, created_at,
+            ticket.impact, ticket.urgency, work_out_priority(ticket.impact, ticket.urgency),
+            find_team(connection, int(ticket.category_id)), created_at, created_at,
         ),
     ).fetchone()
 

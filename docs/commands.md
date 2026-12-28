@@ -86,10 +86,18 @@ Run this whenever a new file appears in `sql/`. It is safe to run again: files a
 
 ## Add the starter data
 
-Adds the fictional teams, categories and staff. It is safe to run again: anything already there is left alone.
+Adds the fictional teams, categories, routing rules, targets and staff. It is safe to run again: anything already there is left alone.
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.add_starter_data
+```
+
+## Route old tickets
+
+Gives open tickets logged before Phase 2 a priority and a team. New tickets get both automatically, so you need this only once.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.route_old_tickets
 ```
 
 ## Set the demo password

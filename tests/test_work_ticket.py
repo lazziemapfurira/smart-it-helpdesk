@@ -113,6 +113,7 @@ def test_ticket_goes_from_new_to_closed_with_a_complete_history(
     assert history(work_db) == [
         ("Rudo Example", "created", None, "New"),
         ("Tariro Sample", "assigned", None, "Kudzai Sample"),
+        ("Tariro Sample", "team_changed", "Service Desk", "Infrastructure"),
         ("Tariro Sample", "status_changed", "New", "Assigned"),
         ("Kudzai Sample", "status_changed", "Assigned", "In progress"),
         ("Kudzai Sample", "internal_note_added", None, None),
@@ -244,7 +245,7 @@ def test_reassigning_keeps_the_status_and_records_both_names(work_db, ticket):
     working.assign(work_db, ticket[0], kudzai, str(kudzai.staff_id))
 
     assert read(work_db, "status, assignee_id") == ("In progress", kudzai.staff_id)
-    assert history(work_db)[-1] == ("Kudzai Sample", "assigned", "Tariro Sample", "Kudzai Sample")
+    assert history(work_db)[-2] == ("Kudzai Sample", "assigned", "Tariro Sample", "Kudzai Sample")
 
 
 def test_ticket_can_only_be_assigned_to_active_support_staff(work_db, ticket):
