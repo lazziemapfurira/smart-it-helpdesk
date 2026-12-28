@@ -105,10 +105,10 @@ A web helpdesk for a **fictional** Harare company, Musasa Ridge Distributors. St
 
 ## Phase 3: Data and Power BI
 
-- [ ] Generate about 2,000 fictional tickets over 12 months, using a fixed seed so results repeat
-- [ ] Include realistic patterns, such as Monday peaks, repeat printer faults and one overloaded team
-- [ ] Create a `reporting` schema with SQL views and a read-only database user
-- [ ] Document each measure's definition
+- [x] Generate about 2,000 fictional tickets over 12 months, using a fixed seed so results repeat
+- [x] Include realistic patterns, such as Monday peaks, repeat printer faults and one overloaded team
+- [x] Create a `reporting` schema with SQL views and a read-only database user
+- [x] Document each measure's definition
 - [ ] Page 1, Overview: volume, open backlog, targets met, median resolution time
 - [ ] Page 2, Teams: workload, missed deadlines, reopened tickets
 - [ ] Page 3, Problems: top categories, repeat issues, busiest times
