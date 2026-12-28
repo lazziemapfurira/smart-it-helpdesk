@@ -8,9 +8,10 @@ I'm a data analyst comfortable with Python, SQL and Power BI, and newer to web d
 
 ## How we work
 
-- Work on one phase at a time, in small steps. Do not start the next phase until I say so.
+- Work on one phase at a time. Do not start the next phase until I say so.
 - At the start of each phase, give me a short plan and wait for my approval.
-- After each step, tell me what changed, how to run it, and what I should see.
+- Once I approve the plan, build every step of the phase without stopping, unless you need a decision or something from me.
+- When the phase is built, tell me what changed, how to run it, and give me one checklist of what to test and what I should see.
 - Explain new ideas in plain language, using this project's code.
 - At the end of each phase, run all tests, check every "Done when" item, and ask me three interview questions about it. Correct my answers honestly.
 - Tick off roadmap items only once they have been shown to work.
@@ -42,7 +43,8 @@ I'm a data analyst comfortable with Python, SQL and Power BI, and newer to web d
 
 ## Git
 
-- Suggest a commit after each working step, with a clear message. Let me approve it.
+- Approving a phase plan also approves local commits for it. Make a separate commit for each step, with a clear message, once its tests pass.
+- For any other work, suggest a commit and let me approve it.
 - Never push, or delete data or files, without asking me.
 
 ## Folder layout
