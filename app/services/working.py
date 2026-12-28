@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 import psycopg
 
 from app.services.accounts import Staff
+from app.services.deadlines import due_after_pause, harare_time, load_holidays
 
 # Where each status may go next. New is missing on purpose: assigning someone
 # is what moves a ticket on from New. Going back from Resolved is a reopening.
@@ -49,6 +50,14 @@ class LockedTicket:
     assignee: str | None
     team_id: int | None
     team: str | None
+    resolution_due_at: datetime | None
+    clock_paused_at: datetime | None
+    resolved_at: datetime | None
+
+    @property
+    def clock_stopped_at(self) -> datetime | None:
+        """The resolution clock stops while waiting on the user, and once resolved."""
+        return self.clock_paused_at or self.resolved_at
 
 
 def list_support_people(connection: psycopg.Connection) -> list[SupportPerson]:
@@ -70,7 +79,7 @@ def lock_ticket(connection: psycopg.Connection, ticket_id: int) -> LockedTicket:
     row = connection.execute(
         """
         SELECT t.ticket_id, t.requester_id, t.status, t.assignee_id, s.full_name,
-               t.team_id, teams.name
+               t.team_id, teams.name, t.resolution_due_at, t.clock_paused_at, t.resolved_at
         FROM tickets t
         LEFT JOIN staff s ON s.staff_id = t.assignee_id
         LEFT JOIN teams ON teams.team_id = t.team_id
@@ -136,11 +145,22 @@ def change_status(
         raise ChangeRefused(f"This ticket is {ticket.status}, so it cannot make that change.")
 
     now = datetime.now(UTC)
+    new_due = ticket.resolution_due_at
+    # Closing is the end of the ticket, so it does not restart the clock.
+    if new_due and ticket.clock_stopped_at and new_status != "Closed":
+        new_due = due_after_pause(
+            new_due, ticket.clock_stopped_at, now, load_holidays(connection)
+        )
+
     connection.execute(
         """
         UPDATE tickets
         SET status = %(new_status)s,
             updated_at = %(now)s,
+            resolution_due_at = %(new_due)s,
+            clock_paused_at = CASE
+                WHEN %(new_status)s::text = 'Waiting on user' THEN %(now)s::timestamptz
+            END,
             -- Closing keeps the resolved time. Reopening clears it.
             resolved_at = CASE %(new_status)s::text
                 WHEN 'Resolved' THEN %(now)s::timestamptz
@@ -149,9 +169,14 @@ def change_status(
             closed_at = CASE WHEN %(new_status)s::text = 'Closed' THEN %(now)s::timestamptz END
         WHERE ticket_id = %(ticket_id)s
         """,
-        {"new_status": new_status, "now": now, "ticket_id": ticket_id},
+        {"new_status": new_status, "now": now, "new_due": new_due, "ticket_id": ticket_id},
     )
     add_event(connection, ticket_id, actor, "status_changed", now, ticket.status, new_status)
+    if new_due != ticket.resolution_due_at:
+        add_event(
+            connection, ticket_id, actor, "resolution_due_changed", now,
+            harare_time(ticket.resolution_due_at), harare_time(new_due),
+        )
 
 
 def add_comment(

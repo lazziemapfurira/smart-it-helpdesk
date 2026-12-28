@@ -29,7 +29,7 @@
   <div><dt>Urgency</dt><dd>{{ ticket.urgency }}</dd></div>
   <div><dt>Sent</dt><dd>{{ ticket.created_at|harare_time }}</dd></div>
   {% for deadline in ticket.deadlines if deadline.due_at %}
-  <div><dt>{{ deadline.name }} due</dt><dd>{{ deadline.due_at|harare_time }}{% if deadline.state(now) %} <strong class="state-{{ deadline.state(now)|lower }}">{{ deadline.state(now) }}</strong>{% endif %}</dd></div>
+  <div><dt>{{ deadline.name }} due</dt><dd>{% if deadline.state(now) == "Paused" %}Paused until the user replies{% else %}{{ deadline.due_at|harare_time }}{% if deadline.state(now) %} <strong class="state-{{ deadline.state(now)|lower }}">{{ deadline.state(now) }}</strong>{% endif %}{% endif %}</dd></div>
   {% endfor %}
 </dl>
 

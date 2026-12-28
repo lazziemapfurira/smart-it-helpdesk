@@ -42,6 +42,35 @@ def add_working_time(start: datetime, amount: timedelta, holidays: set[date]) ->
         now = opens + timedelta(days=1)
 
 
+def working_time_between(start: datetime, end: datetime, holidays: set[date]) -> timedelta:
+    """Return how much working time lies between two moments."""
+    start, end = start.astimezone(HARARE), end.astimezone(HARARE)
+    total = timedelta()
+    day = start.date()
+    while day <= end.date():
+        if day.weekday() < SATURDAY and day not in holidays:
+            opens = datetime.combine(day, DAY_STARTS, HARARE)
+            closes = datetime.combine(day, DAY_ENDS, HARARE)
+            # The part of this working day that lies between start and end, if any.
+            total += max(min(end, closes) - max(start, opens), timedelta())
+        day += timedelta(days=1)
+    return total
+
+
+def due_after_pause(
+    due_at: datetime, paused_at: datetime, resumed_at: datetime, holidays: set[date]
+) -> datetime:
+    """Return the new due time when a stopped clock starts again.
+
+    The time that was left when it stopped is counted again from now. A
+    deadline that had already passed stays as it was: pausing cannot rescue it.
+    """
+    if due_at <= paused_at:
+        return due_at
+    time_left = working_time_between(paused_at, due_at, holidays)
+    return add_working_time(resumed_at, time_left, holidays)
+
+
 def load_holidays(connection: psycopg.Connection) -> set[date]:
     return {day for (day,) in connection.execute("SELECT holiday_date FROM holidays").fetchall()}
 
@@ -73,11 +102,15 @@ class Deadline:
     name: str
     due_at: datetime | None
     done_at: datetime | None
+    paused_at: datetime | None = None
 
     def state(self, now: datetime) -> str:
-        """Return Met, Missed or Overdue, or nothing while there is still time."""
+        """Return Met, Missed, Overdue or Paused, or nothing while there is still time."""
         if self.due_at is None:
             return ""
         if self.done_at:
             return "Met" if self.done_at <= self.due_at else "Missed"
-        return "Overdue" if now > self.due_at else ""
+        # A stopped clock is judged by when it stopped, not by the time now.
+        if (self.paused_at or now) > self.due_at:
+            return "Overdue"
+        return "Paused" if self.paused_at else ""

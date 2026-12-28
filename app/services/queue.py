@@ -44,6 +44,7 @@ class QueueRow:
     response_due_at: datetime | None
     resolution_due_at: datetime | None
     first_responded_at: datetime | None
+    clock_paused_at: datetime | None
 
     @property
     def next_deadline(self) -> Deadline | None:
@@ -53,7 +54,7 @@ class QueueRow:
         if self.response_due_at and not self.first_responded_at:
             return Deadline("First response", self.response_due_at, None)
         if self.resolution_due_at:
-            return Deadline("Resolution", self.resolution_due_at, None)
+            return Deadline("Resolution", self.resolution_due_at, None, self.clock_paused_at)
         return None
 
 
@@ -91,6 +92,7 @@ def find_tickets(
         SELECT t.reference, t.title, requester.full_name, requester.department,
                c.name, t.priority, teams.name, t.status, assignee.full_name,
                t.response_due_at, t.resolution_due_at, t.first_responded_at,
+               t.clock_paused_at,
                count(*) OVER () AS total  -- counted before LIMIT cuts the list
         FROM tickets t
         JOIN staff requester ON requester.staff_id = t.requester_id

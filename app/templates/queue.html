@@ -57,7 +57,7 @@
         <td>{{ ticket.status }}</td>
         <td>{{ ticket.assignee or "Nobody yet" }}</td>
         {% set deadline = ticket.next_deadline %}
-        <td class="nowrap">{% if deadline %}{{ deadline.due_at|harare_time }}<br><small>{{ deadline.name }}</small>{% if deadline.state(now) %} <strong class="state-{{ deadline.state(now)|lower }}">{{ deadline.state(now) }}</strong>{% endif %}{% endif %}</td>
+        <td class="nowrap">{% if deadline %}{% if deadline.state(now) == "Paused" %}Paused<br><small>{{ deadline.name }}</small>{% else %}{{ deadline.due_at|harare_time }}<br><small>{{ deadline.name }}</small>{% if deadline.state(now) %} <strong class="state-{{ deadline.state(now)|lower }}">{{ deadline.state(now) }}</strong>{% endif %}{% endif %}{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>

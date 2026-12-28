@@ -56,12 +56,13 @@ class Ticket:
     resolution_due_at: datetime | None
     first_responded_at: datetime | None
     resolved_at: datetime | None
+    clock_paused_at: datetime | None
 
     @property
     def deadlines(self) -> list[Deadline]:
         return [
             Deadline("First response", self.response_due_at, self.first_responded_at),
-            Deadline("Resolution", self.resolution_due_at, self.resolved_at),
+            Deadline("Resolution", self.resolution_due_at, self.resolved_at, self.clock_paused_at),
         ]
 
 
@@ -104,7 +105,8 @@ def find_ticket(connection: psycopg.Connection, reference: str, viewer: Staff) -
         SELECT t.ticket_id, t.reference, t.title, t.description, requester.full_name,
                requester.department, c.name, t.impact, t.urgency, t.priority,
                teams.name, t.status, t.assignee_id, assignee.full_name, t.created_at,
-               t.response_due_at, t.resolution_due_at, t.first_responded_at, t.resolved_at
+               t.response_due_at, t.resolution_due_at, t.first_responded_at, t.resolved_at,
+               t.clock_paused_at
         FROM tickets t
         JOIN staff requester ON requester.staff_id = t.requester_id
         JOIN categories c ON c.category_id = t.category_id

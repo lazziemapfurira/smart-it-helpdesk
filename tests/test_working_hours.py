@@ -4,7 +4,13 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from app.services.deadlines import HARARE, Deadline, add_working_time
+from app.services.deadlines import (
+    HARARE,
+    Deadline,
+    add_working_time,
+    due_after_pause,
+    working_time_between,
+)
 
 GOOD_FRIDAY, EASTER_MONDAY = date(2027, 3, 26), date(2027, 3, 29)
 HOLIDAYS = {GOOD_FRIDAY, EASTER_MONDAY}
@@ -72,6 +78,44 @@ def test_matches_counting_every_minute_by_hand():
             assert add_working_time(start, timedelta(hours=hours), HOLIDAYS) == expected
 
 
+@pytest.mark.parametrize(
+    ("start", "end", "minutes"),
+    [
+        ("2027-03-03 09:15", "2027-03-03 10:00", 45),
+        ("2027-03-05 16:30", "2027-03-08 09:30", 120),
+        ("2027-03-06 09:00", "2027-03-07 18:00", 0),  # a weekend
+        ("2027-03-03 17:30", "2027-03-04 07:30", 0),  # one night
+        ("2027-03-25 16:00", "2027-03-30 09:00", 120),  # over Easter
+    ],
+)
+def test_working_time_between(start, end, minutes):
+    assert working_time_between(harare(start), harare(end), HOLIDAYS) == timedelta(minutes=minutes)
+
+
+@pytest.mark.parametrize(
+    ("due", "paused", "resumed", "new_due"),
+    [
+        # Two working hours of waiting move the deadline two working hours later.
+        ("2027-03-03 12:00", "2027-03-03 10:00", "2027-03-03 12:00", "2027-03-03 14:00"),
+        ("2027-03-03 15:00", "2027-03-03 10:00", "2027-03-03 12:00", "2027-03-03 17:00"),
+        ("2027-03-03 16:00", "2027-03-03 10:00", "2027-03-03 12:00", "2027-03-04 09:00"),
+        # Friday 16:00 to Monday 09:00 is two working hours, not a whole weekend.
+        ("2027-03-08 10:00", "2027-03-05 16:00", "2027-03-08 09:00", "2027-03-08 12:00"),
+        # Waiting only at the weekend, or overnight, changes nothing.
+        ("2027-03-08 12:00", "2027-03-06 09:00", "2027-03-07 20:00", "2027-03-08 12:00"),
+        ("2027-03-04 12:00", "2027-03-03 18:00", "2027-03-04 07:00", "2027-03-04 12:00"),
+        # Across Easter.
+        ("2027-03-30 10:00", "2027-03-25 16:00", "2027-03-30 09:00", "2027-03-30 12:00"),
+        # Already late when it paused, so it stays late.
+        ("2027-03-03 09:00", "2027-03-03 10:00", "2027-03-09 10:00", "2027-03-03 09:00"),
+    ],
+)
+def test_due_time_after_a_pause(due, paused, resumed, new_due):
+    result = due_after_pause(harare(due), harare(paused), harare(resumed), HOLIDAYS)
+
+    assert result == harare(new_due)
+
+
 DUE = datetime(2027, 3, 8, 12, tzinfo=UTC)
 MINUTE = timedelta(minutes=1)
 
@@ -87,6 +131,15 @@ MINUTE = timedelta(minutes=1)
 )
 def test_deadline_state(done_at, now, state):
     assert Deadline("Resolution", DUE, done_at).state(now) == state
+
+
+@pytest.mark.parametrize(
+    ("paused_at", "state"), [(DUE - MINUTE, "Paused"), (DUE, "Paused"), (DUE + MINUTE, "Overdue")]
+)
+def test_paused_deadline_is_judged_by_when_it_paused(paused_at, state):
+    a_week_later = DUE + timedelta(days=7)
+
+    assert Deadline("Resolution", DUE, None, paused_at).state(a_week_later) == state
 
 
 def test_ticket_without_a_deadline_is_never_overdue():
