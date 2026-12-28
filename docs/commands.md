@@ -57,6 +57,22 @@ This asks for the app password, which stays hidden as you type. Type `\q` to lea
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U helpdesk_app -d helpdesk_dev
 ```
 
+Useful things to type once it is open:
+
+| Command | What it shows |
+|---|---|
+| `\dt` | All the tables |
+| `\d tickets` | The columns and rules of one table |
+| `SELECT * FROM tickets;` | Rows, as in any SQL tool. Remember the semicolon. |
+
+## Update the tables
+
+Run this whenever a new file appears in `sql/`. It is safe to run again: files already applied are skipped.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.apply_sql
+```
+
 ## See what changed in Git
 
 ```powershell

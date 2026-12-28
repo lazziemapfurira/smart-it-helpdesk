@@ -2,7 +2,7 @@
 
 A web helpdesk for Musasa Ridge Distributors, a **fictional** company in Harare. All people, tickets and email addresses in this project are made up.
 
-**Status:** in progress (Phase 0, setup). See [ROADMAP.md](ROADMAP.md) for the plan.
+**Status:** in progress (Phase 1, core tickets). See [ROADMAP.md](ROADMAP.md) for the plan.
 
 ## Built with
 
@@ -25,6 +25,12 @@ Create the app's database account and its two databases. This asks for your `pos
 ```
 
 Then open `.env` and put the app password on the `DB_PASSWORD` line. Never commit that file.
+
+Create the tables. Run this again whenever a new file appears in `sql/`; files already applied are skipped:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.apply_sql
+```
 
 ## Run the app
 
