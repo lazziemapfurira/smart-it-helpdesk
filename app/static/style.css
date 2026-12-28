@@ -73,7 +73,18 @@ footer {
   max-width: 24rem;
 }
 
+.wide {
+  max-width: 40rem;
+}
+
+.field-error {
+  margin: 0;
+  color: #b3261e;
+}
+
 input,
+select,
+textarea,
 button {
   padding: 0.5rem 0.75rem;
   border: 1px solid #7b8794;
@@ -97,4 +108,8 @@ button,
   padding: 0.5rem 1rem;
   border-radius: 0.25rem;
   text-decoration: none;
+}
+
+[aria-invalid="true"] {
+  border-color: #b3261e;
 }

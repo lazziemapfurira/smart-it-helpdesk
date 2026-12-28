@@ -20,7 +20,9 @@ from app.database import connect  # noqa: E402
 from app.dependencies import database_settings, get_connection  # noqa: E402
 from app.main import app  # noqa: E402
 from app.services import passwords  # noqa: E402
+from scripts.add_starter_data import add_starter_data  # noqa: E402
 from scripts.apply_sql import apply_sql_files  # noqa: E402
+from tests.login_helpers import EMAIL, PASSWORD  # noqa: E402
 
 # Hashing is slow on purpose, to slow down attackers. Tests hash many throwaway
 # passwords, so they use a lighter setting. The app keeps the strong one.
@@ -56,6 +58,17 @@ def db(fresh_tables):
     yield connection
     connection.rollback()
     connection.close()
+
+
+@pytest.fixture
+def staff_db(db):
+    """Starter staff, with a password set for one of them."""
+    add_starter_data(db)
+    db.execute(
+        "UPDATE staff SET password_hash = %s WHERE email = %s",
+        (passwords.hash_password(PASSWORD), EMAIL),
+    )
+    return db
 
 
 @pytest.fixture

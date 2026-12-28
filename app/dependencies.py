@@ -41,6 +41,20 @@ def get_current_staff(request: Request, connection: Connection) -> Staff | None:
 CurrentStaff = Annotated[Staff | None, Depends(get_current_staff)]
 
 
+class LoginRequired(Exception):
+    """Someone who is not logged in asked for a page that needs it."""
+
+
+def require_staff(staff: CurrentStaff) -> Staff:
+    if staff is None:
+        raise LoginRequired
+    return staff
+
+
+# Pages that use this never run for a visitor who is not logged in.
+LoggedInStaff = Annotated[Staff, Depends(require_staff)]
+
+
 class FormRefused(Exception):
     """A form arrived without the secret value that our own pages include."""
 

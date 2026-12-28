@@ -1,12 +1,16 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Smart IT Helpdesk</h1>
+{% if new_reference %}
+<p class="status status-ok" role="status"><strong>Request sent.</strong> Your reference is {{ new_reference }}.</p>
+{% endif %}
 {% if not database_ok %}
 <p class="status status-error"><strong>Database not connected.</strong> Check that PostgreSQL is running, then refresh this page.</p>
 {% else %}
 <p class="status status-ok"><strong>Database connected.</strong> The helpdesk is ready.</p>
 {% if staff %}
 <p>You are logged in as {{ staff.full_name }} ({{ staff.role }}).</p>
+<p><a class="button" href="/tickets/new">New request</a></p>
 {% else %}
 <p><a class="button" href="/login">Log in</a></p>
 {% endif %}

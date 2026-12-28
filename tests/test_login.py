@@ -1,34 +1,11 @@
 """Only active staff with the right password get in, and forms are protected."""
 
-import re
-
 import pytest
 
 from app.services.passwords import UNKNOWN_ACCOUNT_HASH, hash_password
 from scripts.add_starter_data import add_starter_data
 from scripts.set_demo_passwords import set_demo_passwords
-
-EMAIL = "rudo.example@musasaridge.example"
-PASSWORD = "correct-horse-battery"
-
-
-@pytest.fixture
-def staff_db(db):
-    """Starter staff, with a password set for one of them."""
-    add_starter_data(db)
-    db.execute(
-        "UPDATE staff SET password_hash = %s WHERE email = %s", (hash_password(PASSWORD), EMAIL)
-    )
-    return db
-
-
-def read_token(page):
-    return re.search(r'name="form_token" value="([^"]+)"', page.text).group(1)
-
-
-def log_in(client, email=EMAIL, password=PASSWORD):
-    token = read_token(client.get("/login"))
-    return client.post("/login", data={"form_token": token, "email": email, "password": password})
+from tests.login_helpers import EMAIL, PASSWORD, log_in, read_token
 
 
 def test_right_details_log_in(client_with_db, staff_db):

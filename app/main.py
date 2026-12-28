@@ -5,12 +5,13 @@ from pathlib import Path
 
 import psycopg
 from fastapi import FastAPI, Request
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import load_session_secret
-from app.dependencies import Connection, CurrentStaff, FormRefused
-from app.routes import accounts
+from app.dependencies import Connection, CurrentStaff, FormRefused, LoginRequired
+from app.routes import accounts, tickets
 from app.templating import render
 
 logger = logging.getLogger("uvicorn.error")
@@ -34,12 +35,15 @@ app.add_middleware(
 
 app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent / "static"), name="static")
 app.include_router(accounts.router)
+app.include_router(tickets.router)
 
 
 @app.get("/")
 def home(request: Request, connection: Connection, staff: CurrentStaff):
     connection.execute("SELECT 1")  # the smallest query that proves the database answers
-    return render(request, "home.html", staff, database_ok=True)
+    # Set after sending a request. Taking it out means it is shown only once.
+    new_reference = request.session.pop("new_reference", None)
+    return render(request, "home.html", staff, database_ok=True, new_reference=new_reference)
 
 
 @app.exception_handler(psycopg.OperationalError)
@@ -47,6 +51,11 @@ def show_database_down(request: Request, error: psycopg.OperationalError):
     # The technical reason goes to the terminal, not to the web page.
     logger.error("Database problem: %s", error)
     return render(request, "home.html", status_code=503, database_ok=False)
+
+
+@app.exception_handler(LoginRequired)
+def send_to_login(request: Request, error: LoginRequired):
+    return RedirectResponse("/login", accounts.SEE_OTHER)
 
 
 @app.exception_handler(FormRefused)

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}New request - Smart IT Helpdesk{% endblock %}
+
+{% macro problem(field) %}
+{% if problems[field] %}<p class="field-error" id="{{ field }}-error">{{ problems[field] }}</p>{% endif %}
+{% endmacro %}
+
+{% macro marked(field) %}{% if problems[field] %}aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}{% endmacro %}
+
+{% macro choices(field, label, options, chosen) %}
+<label for="{{ field }}">{{ label }}</label>
+<select id="{{ field }}" name="{{ field }}" required {{ marked(field) }}>
+  <option value="">Choose one</option>
+  {% for value, text in options %}
+  <option value="{{ value }}"{% if value|string == chosen %} selected{% endif %}>{{ text }}</option>
+  {% endfor %}
+</select>
+{{ problem(field) }}
+{% endmacro %}
+
+{% block content %}
+<h1>New request</h1>
+{% if problems %}
+<p class="status status-error" role="alert"><strong>Your request was not sent.</strong> Fix the fields marked below, then send it again.</p>
+{% endif %}
+<form class="stacked wide" method="post" action="/tickets/new">
+  <input type="hidden" name="form_token" value="{{ form_token() }}">
+
+  <label for="title">Title</label>
+  <input id="title" name="title" value="{{ ticket.title }}" maxlength="{{ longest_title }}" required {{ marked("title") }}>
+  {{ problem("title") }}
+
+  <label for="description">What is wrong?</label>
+  {# The line break after the tag is ignored by browsers, so it protects the first typed line. #}
+  <textarea id="description" name="description" rows="6" maxlength="{{ longest_description }}" required {{ marked("description") }}>
+{{ ticket.description }}</textarea>
+  {{ problem("description") }}
+
+  {{ choices("category_id", "Category", categories, ticket.category_id) }}
+  {{ choices("impact", "Who is affected?", impacts, ticket.impact) }}
+  {{ choices("urgency", "How badly is work blocked?", urgencies, ticket.urgency) }}
+
+  <button type="submit">Send request</button>
+</form>
+{% endblock %}
