@@ -49,6 +49,17 @@ Get-Service *postgres*
 
 You should see `Running`.
 
+## See the tables in pgAdmin
+
+pgAdmin 4 is a desktop app for looking inside PostgreSQL. It comes with the PostgreSQL installer.
+
+1. Press the **Windows** key, type `pgAdmin 4` and open it.
+2. On the left, open **Servers**, then **PostgreSQL 18**. Enter the `postgres` password you chose in the installer.
+3. Open **Databases > helpdesk_dev > Schemas > public > Tables**.
+4. Right-click a table, such as `staff`, and choose **View/Edit Data > All Rows**.
+
+If a new table or row is missing, right-click **Tables** and choose **Refresh**, or view the rows again. You are logged in as the administrator here, so look but do not edit or delete.
+
 ## Open the development database
 
 This asks for the app password, which stays hidden as you type. Type `\q` to leave.
@@ -71,6 +82,14 @@ Run this whenever a new file appears in `sql/`. It is safe to run again: files a
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.apply_sql
+```
+
+## Add the starter data
+
+Adds the fictional teams, categories and staff. It is safe to run again: anything already there is left alone.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.add_starter_data
 ```
 
 ## See what changed in Git

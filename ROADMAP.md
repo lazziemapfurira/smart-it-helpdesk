@@ -76,7 +76,7 @@ A web helpdesk for a **fictional** Harare company, Musasa Ridge Distributors. St
 
 ## Phase 1: Core tickets
 
-- [ ] SQL files for the tables, plus a small set of starter data
+- [x] SQL files for the tables, plus a small set of starter data
 - [ ] Request form with validation and a "Not sure" category
 - [ ] Ticket references such as `HD-2027-00001`, safe when two people submit together
 - [ ] Staff login with hashed passwords and roles

@@ -32,6 +32,12 @@ Create the tables. Run this again whenever a new file appears in `sql/`; files a
 .\.venv\Scripts\python.exe -m scripts.apply_sql
 ```
 
+Add the fictional teams, categories and staff. This is also safe to run again:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.add_starter_data
+```
+
 ## Run the app
 
 ```powershell
