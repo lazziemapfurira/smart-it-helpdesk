@@ -8,7 +8,7 @@ import pytest
 
 from app.services.deadlines import working_time_between
 from scripts.build_demo_data import empty_database, save_tickets
-from scripts.check_figures import CHECKS
+from scripts.check_figures import CHECKS, can_read_private_data
 from scripts.generate_tickets import HOLIDAY_DATES, SNAPSHOT, TARGETS, generate_tickets
 
 HOW_MANY = 400
@@ -159,6 +159,10 @@ def test_views_leave_out_emails_and_passwords(report_db):
     }
 
     assert not {name for name in columns if "email" in name or "password" in name}
+
+
+def test_private_data_check_notices_an_account_with_access(report_db):
+    assert can_read_private_data(report_db)  # the tests connect as the owner
 
 
 def test_views_work_with_no_tickets(staff_db):

@@ -87,7 +87,20 @@ def print_table(title: str, names: list[str], rows: list[tuple]) -> None:
 
 
 def can_read_private_data(connection: psycopg.Connection) -> bool:
-    return connection.execute("SELECT has_table_privilege('public.staff', 'SELECT')").fetchone()[0]
+    """Return True if this account can read any of the app's own tables.
+
+    It looks the tables up in PostgreSQL's catalogue, because an account with no
+    access to a schema gets an error for even naming a table inside it.
+    """
+    return connection.execute(
+        """
+        SELECT coalesce(bool_or(
+            has_schema_privilege(n.oid, 'USAGE') AND has_table_privilege(c.oid, 'SELECT')
+        ), false)
+        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relkind = 'r'
+        """
+    ).fetchone()[0]
 
 
 def main() -> None:
@@ -99,9 +112,9 @@ def main() -> None:
     )
     with connect(settings) as connection:
         if can_read_private_data(connection):
-            sys.exit("Stopped: the reporting account can read the staff table, and it should not.")
+            sys.exit("Stopped: the reporting account can read the app's private tables, and it should not.")
         as_of = connection.execute("SELECT as_of FROM reporting.snapshot").fetchone()[0]
-        print(f"Database: {settings.name}, as {settings.user}, which cannot read the staff table.")
+        print(f"Database: {settings.name}, as {settings.user}, which cannot read the app's private tables.")
         print(f"Figures as of {as_of:%d %B %Y, %H:%M}.")
         for title, names, query in CHECKS:
             print_table(title, names, connection.execute(query).fetchall())
