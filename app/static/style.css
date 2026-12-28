@@ -209,3 +209,12 @@ td {
 .history {
   padding-left: 1.25rem;
 }
+
+.work {
+  gap: 1rem 2rem;
+  margin-top: 1.5rem;
+}
+
+.message ~ form {
+  margin-top: 1rem;
+}

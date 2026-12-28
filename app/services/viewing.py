@@ -14,11 +14,17 @@ import psycopg
 from app.services.accounts import Staff
 
 # How each kind of history row reads on the page.
-EVENT_LABELS = {"created": "Request sent"}
+EVENT_LABELS = {
+    "created": "Request sent",
+    "assigned": "Assigned",
+    "status_changed": "Status changed",
+    "replied": "Reply added",
+    "internal_note_added": "Internal note added",
+}
 
 # Requesters see only these kinds. Anything not listed stays hidden from them,
 # so a new kind of event cannot reveal an internal note by accident.
-EVENTS_FOR_REQUESTERS = ["created"]
+EVENTS_FOR_REQUESTERS = ["created", "assigned", "status_changed", "replied"]
 
 
 @dataclass(frozen=True)
@@ -33,6 +39,7 @@ class Ticket:
     impact: str
     urgency: str
     status: str
+    assignee_id: int | None
     assignee: str | None
     created_at: datetime
 
@@ -75,7 +82,7 @@ def find_ticket(connection: psycopg.Connection, reference: str, viewer: Staff) -
         """
         SELECT t.ticket_id, t.reference, t.title, t.description, requester.full_name,
                requester.department, c.name, t.impact, t.urgency, t.status,
-               assignee.full_name, t.created_at
+               t.assignee_id, assignee.full_name, t.created_at
         FROM tickets t
         JOIN staff requester ON requester.staff_id = t.requester_id
         JOIN categories c ON c.category_id = t.category_id

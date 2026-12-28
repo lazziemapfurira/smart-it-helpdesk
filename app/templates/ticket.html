@@ -1,8 +1,22 @@
 {% extends "base.html" %}
 {% block title %}{{ ticket.reference }} - Smart IT Helpdesk{% endblock %}
+
+{% macro comment_form(action, label, button, typed) %}
+<form class="stacked wide" method="post" action="/tickets/{{ ticket.reference }}/{{ action }}">
+  <input type="hidden" name="form_token" value="{{ form_token() }}">
+  <label for="{{ action }}">{{ label }}</label>
+  <textarea id="{{ action }}" name="body" rows="4" maxlength="{{ longest_comment }}" required>
+{{ typed }}</textarea>
+  <button type="submit">{{ button }}</button>
+</form>
+{% endmacro %}
+
 {% block content %}
 <p class="back">{% if staff.is_support %}<a href="/queue">Ticket queue</a>{% else %}<a href="/tickets">My requests</a>{% endif %}</p>
 <h1 class="typed-title">{{ ticket.title }}</h1>
+{% if problem %}
+<p class="status status-error" role="alert"><strong>Nothing was changed.</strong> {{ problem }}</p>
+{% endif %}
 <dl class="details">
   <div><dt>Reference</dt><dd>{{ ticket.reference }}</dd></div>
   <div><dt>Status</dt><dd>{{ ticket.status }}</dd></div>
@@ -13,6 +27,41 @@
   <div><dt>Urgency</dt><dd>{{ ticket.urgency }}</dd></div>
   <div><dt>Sent</dt><dd>{{ ticket.created_at|harare_time }}</dd></div>
 </dl>
+
+{% if staff.is_support and ticket.status != "Closed" %}
+<div class="filters work">
+  {% if ticket.status != "Resolved" %}
+  <form class="filters" method="post" action="/tickets/{{ ticket.reference }}/assign">
+    <input type="hidden" name="form_token" value="{{ form_token() }}">
+    <div>
+      <label for="assignee_id">Assign to</label>
+      <select id="assignee_id" name="assignee_id" required>
+        <option value="">Choose one</option>
+        {% for person in people %}
+        <option value="{{ person.staff_id }}"{% if person.staff_id == ticket.assignee_id %} selected{% endif %}>{{ person.full_name }}{% if person.team %} ({{ person.team }}){% endif %}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit">Assign</button>
+  </form>
+  {% endif %}
+  {% if next_statuses %}
+  <form class="filters" method="post" action="/tickets/{{ ticket.reference }}/status">
+    <input type="hidden" name="form_token" value="{{ form_token() }}">
+    <div>
+      <label for="status">Change status to</label>
+      <select id="status" name="status" required>
+        <option value="">Choose one</option>
+        {% for name in next_statuses %}
+        <option value="{{ name }}">{{ name }}{% if ticket.status == "Resolved" and name == "In progress" %} (reopen){% endif %}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit">Change status</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
 
 <h2>What is wrong</h2>
 <div class="message typed">{{ ticket.description }}</div>
@@ -27,10 +76,20 @@
 <p>No replies yet.</p>
 {% endfor %}
 
+{% if ticket.status != "Closed" or typed_reply %}
+{{ comment_form("reply", "Reply" if not staff.is_support else "Reply, visible to the requester", "Send reply", typed_reply) }}
+{% endif %}
+{% if staff.is_support and (ticket.status != "Closed" or typed_note) %}
+{{ comment_form("note", "Internal note, hidden from the requester", "Add internal note", typed_note) }}
+{% endif %}
+{% if ticket.status == "Closed" %}
+<p>This ticket is closed.</p>
+{% endif %}
+
 <h2>History</h2>
 <ul class="history">
   {% for event in events %}
-  <li>{{ event.created_at|harare_time }}: {{ event.label }}{% if event.old_value %}, from {{ event.old_value }}{% endif %}{% if event.new_value and event.event_type != "created" %} to {{ event.new_value }}{% endif %}, by {{ event.actor or "the system" }}</li>
+  <li>{{ event.created_at|harare_time }}: {{ event.label }}{% if event.old_value %} from {{ event.old_value }}{% endif %}{% if event.new_value and event.event_type != "created" %} to {{ event.new_value }}{% endif %}, by {{ event.actor or "the system" }}</li>
   {% endfor %}
 </ul>
 {% endblock %}

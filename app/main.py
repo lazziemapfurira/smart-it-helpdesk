@@ -11,7 +11,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import load_session_secret
 from app.dependencies import Connection, CurrentStaff, FormRefused, LoginRequired, NotAllowed
-from app.routes import accounts, queue, tickets
+from app.routes import accounts, queue, tickets, working
 from app.templating import render
 
 logger = logging.getLogger("uvicorn.error")
@@ -37,6 +37,7 @@ app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent / "st
 app.include_router(accounts.router)
 app.include_router(tickets.router)
 app.include_router(queue.router)
+app.include_router(working.router)
 
 
 @app.get("/")

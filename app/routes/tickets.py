@@ -7,7 +7,7 @@ from fastapi.responses import RedirectResponse
 
 from app.dependencies import Connection, LoggedInStaff, check_form_token
 from app.routes.accounts import SEE_OTHER
-from app.services import tickets, viewing
+from app.services import tickets, viewing, working
 from app.services.tickets import NewTicket
 from app.templating import render
 
@@ -67,18 +67,35 @@ def my_requests(request: Request, connection: Connection, staff: LoggedInStaff):
     return render(request, "my_requests.html", staff, tickets=own_tickets)
 
 
+def show_not_found(request, staff):
+    # The same page whether it is missing or someone else's, so it gives nothing away.
+    return render(request, "ticket_not_found.html", staff, status_code=404)
+
+
+def show_ticket_page(
+    request, connection, staff, ticket, status_code=200, problem="", typed_reply="", typed_note=""
+):
+    return render(
+        request,
+        "ticket.html",
+        staff,
+        status_code,
+        ticket=ticket,
+        comments=viewing.list_comments(connection, ticket, staff),
+        events=viewing.list_events(connection, ticket, staff),
+        people=working.list_support_people(connection) if staff.is_support else [],
+        next_statuses=working.NEXT_STATUSES[ticket.status],
+        longest_comment=working.LONGEST_COMMENT,
+        problem=problem,
+        typed_reply=typed_reply,
+        typed_note=typed_note,
+    )
+
+
 # This stays below /tickets/new, because the first matching address wins.
 @router.get("/tickets/{reference}")
 def show_ticket(request: Request, connection: Connection, staff: LoggedInStaff, reference: str):
     ticket = viewing.find_ticket(connection, reference, staff)
     if ticket is None:
-        # The same page whether it is missing or someone else's, so it gives nothing away.
-        return render(request, "ticket_not_found.html", staff, status_code=404)
-    return render(
-        request,
-        "ticket.html",
-        staff,
-        ticket=ticket,
-        comments=viewing.list_comments(connection, ticket, staff),
-        events=viewing.list_events(connection, ticket, staff),
-    )
+        return show_not_found(request, staff)
+    return show_ticket_page(request, connection, staff, ticket)

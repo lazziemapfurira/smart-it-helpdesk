@@ -81,9 +81,9 @@ A web helpdesk for a **fictional** Harare company, Musasa Ridge Distributors. St
 - [x] Ticket references such as `HD-2027-00001`, safe when two people submit together
 - [x] Staff login with hashed passwords and roles
 - [x] Technician queue with search and filters
-- [ ] Ticket page: assign, change status, reply, add an internal note
-- [ ] Requesters can see only their own tickets and never see internal notes
-- [ ] Every change recorded in `ticket_events`
+- [x] Ticket page: assign, change status, reply, add an internal note
+- [x] Requesters can see only their own tickets and never see internal notes
+- [x] Every change recorded in `ticket_events`
 
 **Done when:** a ticket goes from New to Closed in the browser with a complete history, and tests prove that one requester cannot open another's ticket.
 
