@@ -5,7 +5,8 @@ from scripts.add_starter_data import NO_PASSWORD, add_starter_data
 
 def test_starter_data_is_added_only_once(db):
     assert add_starter_data(db) == {
-        "teams": 4, "categories": 9, "routing rules": 9, "targets": 4, "staff": 12
+        "teams": 4, "categories": 9, "routing rules": 9, "targets": 4, "holidays": 21,
+        "staff": 12
     }
     assert set(add_starter_data(db).values()) == {0}
 

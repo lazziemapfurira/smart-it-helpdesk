@@ -12,6 +12,7 @@ from datetime import datetime
 import psycopg
 
 from app.services.accounts import Staff
+from app.services.deadlines import Deadline
 
 # How each kind of history row reads on the page.
 EVENT_LABELS = {
@@ -20,6 +21,8 @@ EVENT_LABELS = {
     "status_changed": "Status changed",
     "priority_set": "Priority set",
     "team_changed": "Team changed",
+    "response_due_changed": "First response due time changed",
+    "resolution_due_changed": "Resolution due time changed",
     "replied": "Reply added",
     "internal_note_added": "Internal note added",
 }
@@ -27,7 +30,8 @@ EVENT_LABELS = {
 # Requesters see only these kinds. Anything not listed stays hidden from them,
 # so a new kind of event cannot reveal an internal note by accident.
 EVENTS_FOR_REQUESTERS = [
-    "created", "assigned", "status_changed", "priority_set", "team_changed", "replied",
+    "created", "assigned", "status_changed", "priority_set", "team_changed",
+    "response_due_changed", "resolution_due_changed", "replied",
 ]
 
 
@@ -48,6 +52,17 @@ class Ticket:
     assignee_id: int | None
     assignee: str | None
     created_at: datetime
+    response_due_at: datetime | None
+    resolution_due_at: datetime | None
+    first_responded_at: datetime | None
+    resolved_at: datetime | None
+
+    @property
+    def deadlines(self) -> list[Deadline]:
+        return [
+            Deadline("First response", self.response_due_at, self.first_responded_at),
+            Deadline("Resolution", self.resolution_due_at, self.resolved_at),
+        ]
 
 
 @dataclass(frozen=True)
@@ -88,7 +103,8 @@ def find_ticket(connection: psycopg.Connection, reference: str, viewer: Staff) -
         """
         SELECT t.ticket_id, t.reference, t.title, t.description, requester.full_name,
                requester.department, c.name, t.impact, t.urgency, t.priority,
-               teams.name, t.status, t.assignee_id, assignee.full_name, t.created_at
+               teams.name, t.status, t.assignee_id, assignee.full_name, t.created_at,
+               t.response_due_at, t.resolution_due_at, t.first_responded_at, t.resolved_at
         FROM tickets t
         JOIN staff requester ON requester.staff_id = t.requester_id
         JOIN categories c ON c.category_id = t.category_id

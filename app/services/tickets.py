@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import psycopg
 
+from app.services.deadlines import work_out_deadlines
 from app.services.routing import find_team, work_out_priority
 
 # These must match the CHECK rules on the tickets table.
@@ -111,7 +112,7 @@ def find_repeat(
 def create_ticket(connection: psycopg.Connection, requester_id: int, ticket: NewTicket) -> str:
     """Save a checked ticket with its first history row, and return its reference.
 
-    The system sets the priority and team, so the requester never picks them.
+    The system sets the priority, team and due times, so the requester never picks them.
     An accidental repeat gets the first ticket's reference instead of a second ticket.
     The caller commits, so the number, ticket and history are saved together or not at all.
     """
@@ -120,19 +121,22 @@ def create_ticket(connection: psycopg.Connection, requester_id: int, ticket: New
         return repeat
 
     reference = next_reference(connection, created_at)
+    priority = work_out_priority(ticket.impact, ticket.urgency)
+    response_due, resolution_due = work_out_deadlines(connection, priority, created_at)
 
     ticket_id, status = connection.execute(
         """
         INSERT INTO tickets
             (reference, requester_id, category_id, title, description,
-             impact, urgency, priority, team_id, created_at, updated_at)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+             impact, urgency, priority, team_id,
+             response_due_at, resolution_due_at, created_at, updated_at)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         RETURNING ticket_id, status
         """,
         (
             reference, requester_id, int(ticket.category_id), ticket.title, ticket.description,
-            ticket.impact, ticket.urgency, work_out_priority(ticket.impact, ticket.urgency),
-            find_team(connection, int(ticket.category_id)), created_at, created_at,
+            ticket.impact, ticket.urgency, priority, find_team(connection, int(ticket.category_id)),
+            response_due, resolution_due, created_at, created_at,
         ),
     ).fetchone()
 

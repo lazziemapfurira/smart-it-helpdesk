@@ -42,7 +42,7 @@
         <th scope="col">Team</th>
         <th scope="col">Status</th>
         <th scope="col">Assigned to</th>
-        <th scope="col">Logged</th>
+        <th scope="col">Next due</th>
       </tr>
     </thead>
     <tbody>
@@ -56,7 +56,8 @@
         <td>{{ ticket.team or "No team" }}</td>
         <td>{{ ticket.status }}</td>
         <td>{{ ticket.assignee or "Nobody yet" }}</td>
-        <td class="nowrap">{{ ticket.created_at|harare_time }}</td>
+        {% set deadline = ticket.next_deadline %}
+        <td class="nowrap">{% if deadline %}{{ deadline.due_at|harare_time }}<br><small>{{ deadline.name }}</small>{% if deadline.state(now) %} <strong class="state-{{ deadline.state(now)|lower }}">{{ deadline.state(now) }}</strong>{% endif %}{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>

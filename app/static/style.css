@@ -218,3 +218,12 @@ td {
 .message ~ form {
   margin-top: 1rem;
 }
+
+.state-overdue,
+.state-missed {
+  color: #b3261e;
+}
+
+.state-met {
+  color: #1b7a43;
+}

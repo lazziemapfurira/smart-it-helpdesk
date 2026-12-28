@@ -150,7 +150,9 @@ def test_long_list_says_how_many_are_hidden(technician, monkeypatch):
     assert "Showing the first 2 of 3 tickets" in technician.get("/queue").text
 
 
-def test_times_are_shown_in_harare(technician):
+def test_times_are_shown_in_harare(technician, tickets_db):
+    tickets_db.execute("UPDATE tickets SET response_due_at = created_at WHERE title = 'Printer jam'")
+
     assert "2 Mar 2027, 00:31" in technician.get("/queue").text
 
 

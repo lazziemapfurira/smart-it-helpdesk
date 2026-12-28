@@ -5,6 +5,7 @@ from datetime import datetime
 
 import psycopg
 
+from app.services.deadlines import Deadline
 from app.services.routing import PRIORITIES
 
 # These must match the CHECK rule on the tickets table.
@@ -40,7 +41,20 @@ class QueueRow:
     team: str | None
     status: str
     assignee: str | None
-    created_at: datetime
+    response_due_at: datetime | None
+    resolution_due_at: datetime | None
+    first_responded_at: datetime | None
+
+    @property
+    def next_deadline(self) -> Deadline | None:
+        """The first response until someone replies, then the resolution."""
+        if self.status in ("Resolved", "Closed"):
+            return None
+        if self.response_due_at and not self.first_responded_at:
+            return Deadline("First response", self.response_due_at, None)
+        if self.resolution_due_at:
+            return Deadline("Resolution", self.resolution_due_at, None)
+        return None
 
 
 def list_teams(connection: psycopg.Connection) -> list[tuple[int, str]]:
@@ -75,7 +89,8 @@ def find_tickets(
     rows = connection.execute(
         """
         SELECT t.reference, t.title, requester.full_name, requester.department,
-               c.name, t.priority, teams.name, t.status, assignee.full_name, t.created_at,
+               c.name, t.priority, teams.name, t.status, assignee.full_name,
+               t.response_due_at, t.resolution_due_at, t.first_responded_at,
                count(*) OVER () AS total  -- counted before LIMIT cuts the list
         FROM tickets t
         JOIN staff requester ON requester.staff_id = t.requester_id

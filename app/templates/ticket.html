@@ -28,6 +28,9 @@
   <div><dt>Impact</dt><dd>{{ ticket.impact }}</dd></div>
   <div><dt>Urgency</dt><dd>{{ ticket.urgency }}</dd></div>
   <div><dt>Sent</dt><dd>{{ ticket.created_at|harare_time }}</dd></div>
+  {% for deadline in ticket.deadlines if deadline.due_at %}
+  <div><dt>{{ deadline.name }} due</dt><dd>{{ deadline.due_at|harare_time }}{% if deadline.state(now) %} <strong class="state-{{ deadline.state(now)|lower }}">{{ deadline.state(now) }}</strong>{% endif %}</dd></div>
+  {% endfor %}
 </dl>
 
 {% if staff.is_support and ticket.status != "Closed" %}
