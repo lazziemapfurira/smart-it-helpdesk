@@ -38,9 +38,8 @@ def client():
     app.dependency_overrides.clear()
 
 
-@pytest.fixture(scope="session")
-def fresh_tables():
-    """Once per test run, empty the test database and rebuild it from sql/."""
+def rebuild_tables():
+    """Empty the test database and rebuild it from sql/."""
     with connect(database_settings) as connection:
         # Ask the database itself for its name before deleting anything.
         name = connection.execute("SELECT current_database()").fetchone()[0]
@@ -49,6 +48,22 @@ def fresh_tables():
         connection.execute("DROP SCHEMA public CASCADE")
         connection.execute("CREATE SCHEMA public")
         apply_sql_files(connection)
+
+
+@pytest.fixture(scope="session")
+def fresh_tables():
+    """Start each test run with empty tables."""
+    rebuild_tables()
+
+
+@pytest.fixture
+def committed_staff(fresh_tables):
+    """Starter staff that every connection can see, for tests that really commit."""
+    with connect(database_settings) as connection:
+        add_starter_data(connection)
+    yield
+    # History rows cannot be deleted, so clearing up means rebuilding.
+    rebuild_tables()
 
 
 @pytest.fixture

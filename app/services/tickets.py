@@ -1,7 +1,7 @@
 """The rules for logging a ticket: checking the form, numbering and saving."""
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 
@@ -11,6 +11,9 @@ URGENCIES = ["Low", "Medium", "High"]
 
 LONGEST_TITLE = 120
 LONGEST_DESCRIPTION = 5000
+
+# The same request from the same person within this time is an accidental repeat.
+REPEAT_WINDOW = timedelta(minutes=1)
 
 
 @dataclass(frozen=True)
@@ -81,12 +84,38 @@ def next_reference(connection: psycopg.Connection, created_at: datetime) -> str:
     return f"HD-{year}-{number:05d}"
 
 
+def find_repeat(
+    connection: psycopg.Connection, requester_id: int, ticket: NewTicket, now: datetime
+) -> str | None:
+    """Return the reference if this person has only just sent the same request."""
+    # Lock this person's row until the caller commits. The second half of a
+    # double-click waits here, so it can then see the ticket the first half saved.
+    connection.execute("SELECT 1 FROM staff WHERE staff_id = %s FOR UPDATE", (requester_id,))
+    row = connection.execute(
+        """
+        SELECT reference FROM tickets
+        WHERE requester_id = %s AND category_id = %s AND title = %s AND description = %s
+          AND impact = %s AND urgency = %s AND created_at > %s
+        ORDER BY ticket_id LIMIT 1
+        """,
+        (
+            requester_id, int(ticket.category_id), ticket.title, ticket.description,
+            ticket.impact, ticket.urgency, now - REPEAT_WINDOW,
+        ),
+    ).fetchone()
+    return row[0] if row else None
+
+
 def create_ticket(connection: psycopg.Connection, requester_id: int, ticket: NewTicket) -> str:
     """Save a checked ticket with its first history row, and return its reference.
 
+    An accidental repeat gets the first ticket's reference instead of a second ticket.
     The caller commits, so the number, ticket and history are saved together or not at all.
     """
     created_at = datetime.now(UTC)
+    if repeat := find_repeat(connection, requester_id, ticket, created_at):
+        return repeat
+
     reference = next_reference(connection, created_at)
 
     ticket_id, status = connection.execute(

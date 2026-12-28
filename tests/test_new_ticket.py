@@ -8,7 +8,13 @@ import pytest
 
 from app.database import connect
 from app.dependencies import database_settings
-from app.services.tickets import LONGEST_DESCRIPTION, LONGEST_TITLE, next_reference
+from app.services.tickets import (
+    LONGEST_DESCRIPTION,
+    LONGEST_TITLE,
+    NewTicket,
+    create_ticket,
+    next_reference,
+)
 from tests.login_helpers import EMAIL, log_in, read_token
 
 
@@ -134,6 +140,63 @@ def test_answers_are_kept_and_escaped_after_a_mistake(rudo, staff_db):
     assert "<script>" not in page
     for chosen in ("Not sure", "One person", "High"):
         assert f" selected>{chosen}</option>" in page
+
+
+def test_sending_the_same_request_twice_makes_one_ticket(rudo, staff_db):
+    send_request(rudo, staff_db)
+    reference = staff_db.execute("SELECT reference FROM tickets").fetchone()[0]
+    send_request(rudo, staff_db)
+
+    assert count_tickets(staff_db) == 1
+    assert reference in rudo.get("/").text
+
+
+def test_a_different_request_is_not_a_repeat(rudo, staff_db):
+    send_request(rudo, staff_db)
+    send_request(rudo, staff_db, title="Printer jam again")
+
+    assert count_tickets(staff_db) == 2
+
+
+def test_same_request_from_another_person_is_not_a_repeat(rudo, staff_db):
+    send_request(rudo, staff_db)
+    staff_db.execute(
+        "UPDATE tickets SET requester_id ="
+        " (SELECT staff_id FROM staff WHERE email = 'tino.example@musasaridge.example')"
+    )
+    send_request(rudo, staff_db)
+
+    assert count_tickets(staff_db) == 2
+
+
+def test_same_request_later_is_a_new_ticket(rudo, staff_db):
+    send_request(rudo, staff_db)
+    staff_db.execute("UPDATE tickets SET created_at = created_at - interval '61 seconds'")
+    send_request(rudo, staff_db)
+
+    assert count_tickets(staff_db) == 2
+
+
+def test_double_click_makes_one_ticket(committed_staff):
+    first, second = connect(database_settings), connect(database_settings)
+    second.execute("SET lock_timeout = '10s'")
+    try:
+        staff_id = first.execute("SELECT staff_id FROM staff WHERE email = %s", (EMAIL,)).fetchone()[0]
+        category_id = first.execute("SELECT min(category_id) FROM categories").fetchone()[0]
+        ticket = NewTicket("Printer jam", "Paper is stuck.", str(category_id), "One person", "Low")
+
+        with ThreadPoolExecutor(max_workers=1) as background:
+            reference = create_ticket(first, staff_id, ticket)
+            waiting = background.submit(create_ticket, second, staff_id, ticket)
+            with pytest.raises(StillWaiting):
+                waiting.result(timeout=0.5)
+            first.commit()
+            assert waiting.result(timeout=10) == reference
+        second.commit()
+        assert count_tickets(second) == 1
+    finally:
+        first.close()
+        second.close()
 
 
 def test_logged_out_visitor_is_sent_to_login(client_with_db, staff_db):
