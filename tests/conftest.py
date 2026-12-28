@@ -56,6 +56,7 @@ def rebuild_tables():
         name = connection.execute("SELECT current_database()").fetchone()[0]
         if not name.endswith("_test"):
             raise RuntimeError(f"Refusing to empty '{name}'.")
+        connection.execute("DROP SCHEMA IF EXISTS reporting CASCADE")
         connection.execute("DROP SCHEMA public CASCADE")
         connection.execute("CREATE SCHEMA public")
         apply_sql_files(connection)
