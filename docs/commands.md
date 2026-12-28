@@ -108,6 +108,22 @@ Gives open tickets logged before deadlines existed their due times, counted from
 .\.venv\Scripts\python.exe -m scripts.set_old_deadlines
 ```
 
+## Check for overdue tickets
+
+Emails an alert for each ticket that is due soon or overdue, once per deadline. Every email goes to your own address, set on the `EMAIL_OVERRIDE_TO` line of `.env`.
+
+See what would be sent, without sending anything:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.check_overdue --preview
+```
+
+Send the alerts:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.check_overdue
+```
+
 ## Set the demo password
 
 All the fictional staff share one password. Put it on the `DEMO_PASSWORD` line of `.env`, save, then run this. Run it again whenever you change the password.

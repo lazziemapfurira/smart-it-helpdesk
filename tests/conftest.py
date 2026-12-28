@@ -29,6 +29,17 @@ from tests.login_helpers import EMAIL, PASSWORD  # noqa: E402
 passwords.hasher = PasswordHasher(time_cost=1, memory_cost=1024, parallelism=1)
 
 
+@pytest.fixture(autouse=True)
+def no_real_email(monkeypatch):
+    """Every test runs with email blocked, so a mistake cannot send one."""
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("A test tried to send a real email.")
+
+    monkeypatch.setattr("smtplib.SMTP_SSL", refuse)
+    monkeypatch.setattr("smtplib.SMTP", refuse)
+
+
 @pytest.fixture
 def client():
     """A pretend browser that requests pages without starting a server."""
