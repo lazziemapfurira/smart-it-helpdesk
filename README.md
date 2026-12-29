@@ -2,7 +2,7 @@
 
 A web helpdesk for Musasa Ridge Distributors, a **fictional** company in Harare. All people, tickets and email addresses in this project are made up.
 
-**Status:** in progress (Phase 3, data and Power BI). See [ROADMAP.md](ROADMAP.md) for the plan.
+**Status:** in progress. Phases 0 to 3 are built, and Phase 4 (AI with human approval) is next. See [ROADMAP.md](ROADMAP.md) for the plan.
 
 ## Built with
 

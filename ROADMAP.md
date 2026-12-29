@@ -109,10 +109,10 @@ A web helpdesk for a **fictional** Harare company, Musasa Ridge Distributors. St
 - [x] Include realistic patterns, such as Monday peaks, repeat printer faults and one overloaded team
 - [x] Create a `reporting` schema with SQL views and a read-only database user
 - [x] Document each measure's definition
-- [ ] Page 1, Overview: volume, open backlog, targets met, median resolution time
-- [ ] Page 2, Teams: workload, missed deadlines, reopened tickets
-- [ ] Page 3, Problems: top categories, repeat issues, busiest times
-- [ ] Write three findings, each with a recommended action
+- [x] Page 1, Overview: volume, open backlog, targets met, median resolution time
+- [x] Page 2, Teams: workload, missed deadlines, reopened tickets
+- [x] Page 3, Problems: top categories, repeat issues, busiest times
+- [x] Write three findings, each with a recommended action
 
 **Done when:** the headline Power BI figures match SQL queries run directly on the database.
 
