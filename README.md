@@ -1,38 +1,80 @@
 # Smart IT Helpdesk
 
-A web helpdesk for Musasa Ridge Distributors, a **fictional** company in Harare. All people, tickets and email addresses in this project are made up.
+![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Power BI](https://img.shields.io/badge/Power_BI-dashboard-B5522B)
 
-**Status:** in progress. Phases 0 to 3 are built, and Phase 4 (AI with human approval) is next. See [ROADMAP.md](ROADMAP.md) for the plan.
+**An IT helpdesk that sends each request to the right team, sets a deadline in working hours and emails an alert before it is missed. A Power BI report then shows where the teams are struggling.**
 
-## Built with
+[![Overview page of the Power BI report](docs/screenshots/dashboard-overview.png)](docs/dashboard-findings.md)
 
-Python, FastAPI, Jinja2, PostgreSQL and psycopg 3.
+[Findings](docs/dashboard-findings.md) · [Report as PDF](powerbi/helpdesk.pdf) · [Power BI file](powerbi/helpdesk.pbix) · [Setup](#setup-on-windows) · [Roadmap](ROADMAP.md)
 
-## Dashboard
+> **The company and all of its data are fictional.** Musasa Ridge Distributors, its staff and its tickets were made up for this project.
 
-A three-page Power BI report on 2,000 generated tickets, from December 2025 to November 2026. **The company and all of its data are fictional.** Some patterns were built into the data on purpose, so these findings show how the dashboard works, not results from a real business.
+## What it does
 
-**Overview: are we keeping up?** The backlog stayed steady, but only 78.9% of tickets met their resolution target.
+| | |
+|---|---|
+| **Sets the priority** | From how many people are affected and how badly work is blocked. Nobody picks "urgent" for themselves. |
+| **Finds the team** | Routing rules are rows in a database table, so they can change without new code. |
+| **Counts working hours** | Deadlines skip nights, weekends and public holidays, and pause while waiting on the user. |
+| **Sends alerts** | For each deadline, one email when it is close and one if it is missed. The same alert never goes out twice. |
+| **Keeps a full history** | Every change is recorded with who, when, and the old and new values. |
+| **Protects tickets** | Requesters see only their own tickets, checked on the server for every page. |
 
-![Overview page: ticket volume, open backlog and targets met](docs/screenshots/dashboard-overview.png)
+For example, a P2 ticket logged on Friday at 16:30 has 9 working hours to be resolved. It uses 30 minutes on Friday and is due on Monday at 16:30.
 
-**Teams: which team needs help?**
+## How it works
 
-![Teams page: workload, targets met and missed deadlines by team](docs/screenshots/dashboard-teams.png)
+```mermaid
+flowchart LR
+    A["Staff member"] -->|logs a request| B["FastAPI web app"]
+    T["Technician"] -->|assigns, replies, resolves| B
+    B <--> D[("PostgreSQL")]
+    S["Check every 15 minutes"] --> D
+    S -->|due soon or overdue| E["Email alert"]
+    G["Ticket generator"] -->|2,000 fictional tickets| R[("Demo database")]
+    R -->|read-only SQL views| P["Power BI report"]
+```
 
-**Problems: what should we fix first?**
+The report reads a separate demo database, so generated tickets never mix with the app's own. Its account is read-only and cannot see emails or password hashes.
 
-![Problems page: top categories, repeat issues and busiest times](docs/screenshots/dashboard-problems.png)
+## What the dashboard shows
 
-The three findings:
+The report covers 2,000 generated tickets from December 2025 to November 2026. Some patterns were built in on purpose, so these findings show how the dashboard works, not results from a real business.
 
-1. **Applications needs more capacity:** it received 32% of tickets but had 65% of missed deadlines.
-2. **The warehouse label printer needs fixing:** the same paper jam was logged 54 times in a year.
-3. **Monday mornings need cover:** Mondays average 11.7 tickets, against 6.2 to 7.5 on other working days.
+| Finding | Evidence | Recommended action |
+|---|---|---|
+| **Applications needs more capacity** | 32% of tickets, but 65% of missed deadlines | Move simple requests to Service Desk and train a second person |
+| **The warehouse label printer needs fixing** | The same paper jam, logged 54 times in a year | Service the printer instead of clearing each jam |
+| **Monday mornings need cover** | 11.7 tickets on a Monday, against 6.2 to 7.5 on other working days | Keep Monday mornings free of meetings and planned work |
 
-[Read the full findings](docs/dashboard-findings.md), with recommended actions and what the data does not prove.
+[Read the full findings](docs/dashboard-findings.md), including what the data does not prove.
 
-To explore the report, open the [Power BI file](powerbi/helpdesk.pbix) in Power BI Desktop, or view the [PDF version](powerbi/helpdesk.pdf). The data is saved inside the Power BI file, so it opens without the database, but **Refresh** only works if you have set up the demo database yourself.
+| Teams: which team needs help? | Problems: what should we fix first? |
+|---|---|
+| ![Teams page: workload, targets met and missed deadlines by team](docs/screenshots/dashboard-teams.png) | ![Problems page: top categories, repeat issues and busiest times](docs/screenshots/dashboard-problems.png) |
+
+The data is saved inside the Power BI file, so it opens without the database. **Refresh** only works if you have set up the demo database yourself.
+
+## How it was checked
+
+- **305 automated tests** cover the business rules, permissions, deadlines and reporting views.
+- **The dashboard figures match SQL** run directly on the database, including every cell of the busiest-times heat map.
+- **Tests cannot do harm:** they use their own database and never send a real email.
+
+## Project status
+
+| Phase | Status |
+|---|---|
+| Core tickets, login and permissions | Built |
+| Routing, deadlines and email alerts | Built |
+| Generated data and Power BI report | Built |
+| AI suggestions that a person must approve | Next |
+
+**Current limits:** it runs on one computer, has no real users, and sends alerts only while that computer is on.
 
 ## Setup on Windows
 
