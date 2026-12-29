@@ -6,7 +6,12 @@ import pytest
 from psycopg import errors
 
 from app.services import working
-from app.services.deadlines import due_after_pause, harare_time, load_holidays
+from app.services.deadlines import (
+    add_working_time,
+    due_after_pause,
+    harare_time,
+    load_holidays,
+)
 from app.services.passwords import hash_password
 from tests.login_helpers import EMAIL as RUDO
 from tests.login_helpers import PASSWORD, log_in
@@ -72,10 +77,12 @@ def test_reopening_continues_with_the_time_that_was_left(staff_db, ticket_id, ta
 
 def test_pause_too_short_to_show_adds_no_history_line(staff_db, ticket_id, tariro):
     move_to(staff_db, ticket_id, "Waiting on user")
-    # Whole minutes, and a pause that starts now, so only a moment passes.
+    # Whole minutes, and a pause that starts now, so only a moment passes. The
+    # deadline is counted in working time, so it never lands on a weekend or holiday.
+    due_at = add_working_time(datetime.now(UTC), timedelta(hours=45), load_holidays(staff_db))
     staff_db.execute(
-        "UPDATE tickets SET clock_paused_at = now(),"
-        " resolution_due_at = date_trunc('minute', resolution_due_at) + interval '10 days'"
+        "UPDATE tickets SET clock_paused_at = now(), resolution_due_at = %s",
+        (due_at.replace(second=0, microsecond=0),),
     )
 
     working.change_status(staff_db, ticket_id, tariro, "In progress")
