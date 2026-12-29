@@ -26,6 +26,18 @@
 
 For example, a P2 ticket logged on Friday at 16:30 has 9 working hours to be resolved. It uses 30 minutes on Friday and is due on Monday at 16:30.
 
+## The app
+
+**The ticket queue** shows technicians the most urgent work first, with the next deadline for each ticket.
+
+![Ticket queue: eight open tickets with priority, team, status and next deadline](docs/screenshots/app-queue.png)
+
+| Logging a request | Working on a ticket |
+|---|---|
+| ![Request form asking what is wrong, who is affected and how badly work is blocked](docs/screenshots/app-request.png) | ![Ticket page with deadlines, replies and an internal note hidden from the requester](docs/screenshots/app-ticket.png) |
+
+The tickets in these pictures were made up to show how the pages look.
+
 ## How it works
 
 ```mermaid
