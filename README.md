@@ -8,6 +8,30 @@ A web helpdesk for Musasa Ridge Distributors, a **fictional** company in Harare.
 
 Python, FastAPI, Jinja2, PostgreSQL and psycopg 3.
 
+## Dashboard
+
+A three-page Power BI report on 2,000 generated tickets, from December 2025 to November 2026. **The company and all of its data are fictional.** Some patterns were built into the data on purpose, so these findings show how the dashboard works, not results from a real business.
+
+**Overview: are we keeping up?** The backlog stayed steady, but only 78.9% of tickets met their resolution target.
+
+![Overview page: ticket volume, open backlog and targets met](docs/screenshots/dashboard-overview.png)
+
+**Teams: which team needs help?**
+
+![Teams page: workload, targets met and missed deadlines by team](docs/screenshots/dashboard-teams.png)
+
+**Problems: what should we fix first?**
+
+![Problems page: top categories, repeat issues and busiest times](docs/screenshots/dashboard-problems.png)
+
+The three findings:
+
+1. **Applications needs more capacity:** it received 32% of tickets but had 65% of missed deadlines.
+2. **The warehouse label printer needs fixing:** the same paper jam was logged 54 times in a year.
+3. **Monday mornings need cover:** Mondays average 11.7 tickets, against 6.2 to 7.5 on other working days.
+
+[Read the full findings](docs/dashboard-findings.md), with recommended actions and what the data does not prove.
+
 ## Setup on Windows
 
 You need Python 3.12 or later and PostgreSQL. In PowerShell, from this folder:
