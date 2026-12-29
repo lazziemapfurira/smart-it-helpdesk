@@ -32,6 +32,8 @@ The three findings:
 
 [Read the full findings](docs/dashboard-findings.md), with recommended actions and what the data does not prove.
 
+To explore the report, open the [Power BI file](powerbi/helpdesk.pbix) in Power BI Desktop, or view the [PDF version](powerbi/helpdesk.pdf). The data is saved inside the Power BI file, so it opens without the database, but **Refresh** only works if you have set up the demo database yourself.
+
 ## Setup on Windows
 
 You need Python 3.12 or later and PostgreSQL. In PowerShell, from this folder:
