@@ -1,0 +1,64 @@
+{
+  "name": "Musasa Ridge Helpdesk",
+  "dataColors": [
+    "#00917A",
+    "#B5522B",
+    "#4C6FC4",
+    "#D99A1E",
+    "#566B66",
+    "#8FB8AC"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#16302B",
+  "tableAccent": "#00917A",
+  "minimum": "#E8F0ED",
+  "maximum": "#00806B",
+  "textClasses": {
+    "label": {
+      "fontFace": "Calibri",
+      "fontSize": 10,
+      "color": "#16302B"
+    },
+    "callout": {
+      "fontFace": "Calibri",
+      "fontSize": 26,
+      "color": "#16302B"
+    },
+    "title": {
+      "fontFace": "Calibri",
+      "fontSize": 12,
+      "color": "#16302B"
+    },
+    "header": {
+      "fontFace": "Calibri",
+      "fontSize": 11,
+      "color": "#16302B"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ]
+      }
+    }
+  }
+}

@@ -33,7 +33,7 @@ Every figure on the dashboard is defined here in plain words. The definitions th
 
 ## The DAX
 
-Create a table called `Measures` (**Home > Enter data > Load**) and add these with **New measure**.
+Create a table called `Measure` (**Home > Enter data > Load**) and add these with **New measure**.
 
 ```dax
 Tickets logged = COUNTROWS ( tickets )
